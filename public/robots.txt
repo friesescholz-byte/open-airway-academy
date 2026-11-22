@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /intern
+Disallow: /mitgliederbereich
+
+Sitemap: https://open-airway.de/sitemap.xml

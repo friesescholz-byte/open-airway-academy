@@ -1,0 +1,82 @@
+const R2_BASE = 'https://pub-b33108412309406a9a941ddc51e9a5b9.r2.dev/open-airway-academy';
+
+export const TURNSTILE_SITEKEY = '0x4AAAAAAGMJzKcvRuGKO6zP';
+
+export const ASSETS = {
+  logoColor: `${R2_BASE}/oa-logo-color.webp`,
+  logoWhite: `${R2_BASE}/oa-logo-white.webp`,
+  icon: `${R2_BASE}/oa-icon.webp`,
+  emblemBtn: `${R2_BASE}/oa-emblem-btn.webp`,
+  conceptHero: `${R2_BASE}/oa-concept-hero.webp`,
+  conceptPattern: `${R2_BASE}/oa-concept-pattern.svg`,
+  logoHamburg: `${R2_BASE}/oa-logo-hamburg.webp`,
+  logoDachau: `${R2_BASE}/oa-logo-dachau.webp`,
+
+  // Hero & Editorial Photography
+  heroBerg: `${R2_BASE}/oa-hero-berg.webp`,
+  heroMasterclass: `${R2_BASE}/oa-hero-masterclass.webp`,
+  eventHandson: `${R2_BASE}/oa-event-handson.webp`,
+  eventHamburg: `${R2_BASE}/oa-location-ginn-hamburg.webp`,
+  eventExchange: `${R2_BASE}/oa-event-exchange.webp`,
+  venueMunich: `${R2_BASE}/oa-location-highlight-towers.webp`,
+  hamburgSprechzimmer: `${R2_BASE}/oa-hamburg-sprechzimmer.webp`,
+  clinicConsultation: `${R2_BASE}/oa-clinic-consultation.webp`,
+  patientSleep: `${R2_BASE}/oa-patient-sleep.webp`,
+  patientChild: `${R2_BASE}/oa-patient-child.webp`,
+  testimonialDentist1: `${R2_BASE}/oa-testimonial-dentist-1.webp`,
+  testimonialDentist2: `${R2_BASE}/oa-testimonial-dentist-2.webp`,
+
+  // Founders & Speakers (Official Portraits)
+  founderMatthias: `${R2_BASE}/oa-founder-matthias.webp`,
+  founderKathrin: `${R2_BASE}/oa-founder-kathrin.webp`,
+  referentLeonhardt: `${R2_BASE}/oa-referent-leonhardt.webp`,
+  referentMueller: `${R2_BASE}/oa-referent-mueller.webp`,
+  referentDecker: `${R2_BASE}/oa-referent-decker.webp`,
+  referentDiemer: `${R2_BASE}/oa-referent-diemer.webp`,
+  referentMckeown: `${R2_BASE}/oa-referent-mckeown.webp`,
+  referentChernobilsky: `${R2_BASE}/oa-referent-chernobilsky.webp`,
+  referentFlutter: `${R2_BASE}/oa-referent-flutter.webp`,
+  referentKathrin: `${R2_BASE}/oa-referent-kathrin.webp`,
+
+  // Für Patienten (Official open-airway.de/patienten/ Photography & Media on R2)
+  patAtemwege: `${R2_BASE}/oa-pat-atemwege.webp`,
+  patMundatmungKind: `${R2_BASE}/oa-pat-mundatmung-kind.webp`,
+  patSchlafapnoe: `${R2_BASE}/oa-pat-schlafapnoe.webp`,
+  patUebergewicht: `${R2_BASE}/oa-pat-uebergewicht.webp`,
+  patKauorgan: `${R2_BASE}/oa-pat-kauorgan.webp`,
+  patUrsachen: `${R2_BASE}/oa-pat-ursachen.webp`,
+  patBreatheTrenner: `${R2_BASE}/oa-pat-breathe-trenner.webp`,
+  patBabySchnuller: `${R2_BASE}/oa-pat-baby-schnuller.webp`,
+  patBabyNasenatmung: `${R2_BASE}/oa-pat-baby-nasenatmung.webp`,
+  patBabyStillen: `${R2_BASE}/oa-pat-baby-stillen.webp`,
+  patBabyZungenband: `${R2_BASE}/oa-pat-baby-zungenband.webp`,
+  patBabyTraining: `${R2_BASE}/oa-pat-baby-training.webp`,
+  patKinderHeader: `${R2_BASE}/oa-pat-kinder-header.webp`,
+  patKinderBehandlung: `${R2_BASE}/oa-pat-kinder-behandlung.webp`,
+  patKinderZiele: `${R2_BASE}/oa-pat-kinder-ziele.webp`,
+  patErwachseneHeader: `${R2_BASE}/oa-pat-erwachsene-header.webp`,
+  patErwachseneSchnarchen: `${R2_BASE}/oa-pat-erwachsene-schnarchen.webp`,
+  patErwachseneSchlafZiele: `${R2_BASE}/oa-pat-erwachsene-schlaf-ziele.webp`,
+  patErwachseneKauorgan: `${R2_BASE}/oa-pat-erwachsene-kauorgan.webp`,
+  patErwachseneKieferZiele: `${R2_BASE}/oa-pat-erwachsene-kiefer-ziele.webp`,
+  patBefitHeader: `${R2_BASE}/oa-pat-befit-header.webp`,
+  patBefitGewicht: `${R2_BASE}/oa-pat-befit-gewicht.webp`,
+  patBefitStoffwechsel: `${R2_BASE}/oa-pat-befit-stoffwechsel.webp`,
+  patBefitInterdisziplinaer: `${R2_BASE}/oa-pat-befit-interdisziplinaer.webp`,
+};
+
+export const COMPANY_INFO = {
+  brandName: 'Open Airway Academy',
+  companyName: 'Open Airway GmbH',
+  street: 'Johannisbollwerk 19',
+  zipCity: '20459 Hamburg',
+  country: 'Deutschland',
+  email: 'mail@open-airway.de',
+  website: 'https://open-airway.de',
+  instagram: 'https://www.instagram.com/open.airway',
+  registerCourt: 'Amtsgericht Hamburg',
+  hrb: 'HRB 194131',
+  vatId: 'DE456348982',
+  managingDirectors: 'Dr. Christian Leonhardt, Dr. Matthias Müller, Kathrin Falk',
+  responsibleContent: 'Kathrin Falk, Johannisbollwerk 19, 20459 Hamburg',
+};

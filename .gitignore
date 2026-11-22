@@ -1,0 +1,11 @@
+.wrangler/
+*.bak
+.env*
+.dev.vars
+.dev-store.json
+.dev-drive/
+.DS_Store
+node_modules/
+dist/
+dist-ssr/
+.vite/

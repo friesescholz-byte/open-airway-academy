@@ -1,0 +1,77 @@
+[
+  {
+    "id": "chernobilsky",
+    "name": "Dr. Boris Chernobilsky",
+    "role": "HNO-Facharzt · New York, USA",
+    "specialty": "HNO & Schlafmedizin · Kurs 4",
+    "cityCountry": "New York · Kurs 4",
+    "photo": "https://pub-b33108412309406a9a941ddc51e9a5b9.r2.dev/open-airway-academy/oa-referent-chernobilsky.webp",
+    "bio": "Erarbeitet in Kurs 4 die Grundlagen zu Schlaf, oberer Atemwegsobstruktion, obstruktiver Schlafapnoe (OSA), Nasenatmungsbehinderung, Adenoiden und Tonsillen aus Sicht der HNO-Heilkunde."
+  },
+  {
+    "id": "decker",
+    "name": "Dr. Steffen Decker",
+    "role": "Kieferorthopäde · London, UK",
+    "specialty": "Interzeptive KFO & Kinder/Jugend · Kurs 3",
+    "cityCountry": "London · Kurs 3",
+    "photo": "https://pub-b33108412309406a9a941ddc51e9a5b9.r2.dev/open-airway-academy/oa-referent-decker.webp",
+    "bio": "Zeigt in Kurs 3 („Function Defines Form“) anhand zahlreicher Patientenfälle sein schrittweises Vorgehen vom kieferorthopädischen Frühscreening ab 4 Jahren über Gaumennahterweiterung (MARPE, FME, MSE) bis zu Expandern und Alignern."
+  },
+  {
+    "id": "diemer",
+    "name": "Dr. Josef Diemer",
+    "role": "Zahnarzt · Meckenbeuren",
+    "specialty": "Diagnostik & Aligner · Kurs 2 & KFO Curriculum",
+    "cityCountry": "Kurs 2 & KFO Curriculum",
+    "photo": "https://pub-b33108412309406a9a941ddc51e9a5b9.r2.dev/open-airway-academy/oa-referent-diemer.webp",
+    "bio": "Leitender Referent des 4-moduligen KFO Aligner Curriculums („Wer den Atemweg mitdenkt, plant Zahnbewegung anders“) in Frankfurt am Main sowie Co-Referent von Kurs 2 in München."
+  },
+  {
+    "id": "falk",
+    "name": "Kathrin Falk",
+    "role": "Geschäftsführung · Myo Coachin · Hamburg",
+    "specialty": "Praxisstruktur & Myo Coach · Kurs 5",
+    "cityCountry": "Geschäftsführung · Kurs 5",
+    "photo": "https://pub-b33108412309406a9a941ddc51e9a5b9.r2.dev/open-airway-academy/oa-referent-kathrin.webp",
+    "bio": "Vermittelt in Kurs 5 konkrete Praxisstrukturen, Abläufe, Rollen im Team sowie die Qualifikation und Einbindung des Myo Coachs im Open Airway Konzept.",
+    "isFounder": true
+  },
+  {
+    "id": "flutter",
+    "name": "Dr. John Flutter",
+    "role": "Kieferorthopäde (40+ Jahre Erfahrung) · Australien / UK",
+    "specialty": "Myofunktionelle Konzepte · Kurs 5",
+    "cityCountry": "Referent Kurs 5",
+    "photo": "https://pub-b33108412309406a9a941ddc51e9a5b9.r2.dev/open-airway-academy/oa-referent-flutter.webp",
+    "bio": "Bringt in Kurs 5 über 40 Jahre Praxiserfahrung ein und zeigt, wie sich myofunktionelle Therapie und atemwegsorientiertes Denken nachhaltig in die eigene Zahnarztpraxis übertragen lassen."
+  },
+  {
+    "id": "leonhardt",
+    "name": "Dr. Christian Leonhardt",
+    "role": "Zahnarzt & Geschäftsführer · Augsburg",
+    "specialty": "Geschäftsführung & Airway-Zahnmedizin",
+    "cityCountry": "Gründer · Augsburg",
+    "photo": "https://pub-b33108412309406a9a941ddc51e9a5b9.r2.dev/open-airway-academy/oa-referent-leonhardt.webp",
+    "bio": "Zahnarzt in Augsburg, Mitgründer und Geschäftsführer der Open Airway GmbH (HRB 194131).",
+    "isFounder": true
+  },
+  {
+    "id": "mckeown",
+    "name": "Patrick G. McKeown",
+    "role": "Breathing Expert · Galway, Irland",
+    "specialty": "Atemphysiologie & CO₂ · Kurs 4",
+    "cityCountry": "Galway · Kurs 4",
+    "photo": "https://pub-b33108412309406a9a941ddc51e9a5b9.r2.dev/open-airway-academy/oa-referent-mckeown.webp",
+    "bio": "Vermittelt in Kurs 4 („The way we breathe matters“) Atemphysiologie, Nasenatmung, Stickstoffmonoxid (NO), CO₂-Physiologie sowie gezielte Atemtrainings-Protokolle für Patientenanleitung."
+  },
+  {
+    "id": "mueller",
+    "name": "Dr. Matthias Müller",
+    "role": "Zahnarzt & Geschäftsführer · Hamburg",
+    "specialty": "Diagnostik & Umsetzung · Kurse 2 & 5",
+    "cityCountry": "Geschäftsführung · Hamburg",
+    "photo": "https://pub-b33108412309406a9a941ddc51e9a5b9.r2.dev/open-airway-academy/oa-referent-mueller.webp",
+    "bio": "Geschäftsführer der Open Airway GmbH, Leiter der Praxis am Johannisbollwerk 19 in Hamburg sowie Referent in Kurs 2 und Kurs 5.",
+    "isFounder": true
+  }
+]

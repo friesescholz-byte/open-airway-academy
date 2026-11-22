@@ -1,0 +1,377 @@
+@font-face {
+  font-family: 'Cabinet Grotesk';
+  src: url('/fonts/cabinet-grotesk-500.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Cabinet Grotesk';
+  src: url('/fonts/cabinet-grotesk-700.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Cabinet Grotesk';
+  src: url('/fonts/cabinet-grotesk-800.woff2') format('woff2');
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-[#FBF9F5] text-[#181716] font-sans antialiased;
+  }
+  h1, h2, h3, h4 {
+    font-family: 'Cabinet Grotesk', system-ui, sans-serif;
+    letter-spacing: -0.025em;
+  }
+}
+
+.font-display {
+  font-family: 'Cabinet Grotesk', system-ui, sans-serif !important;
+  letter-spacing: -0.025em;
+}
+
+@layer components {
+  .editorial-eyebrow {
+    @apply inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-[#2B4C6F];
+  }
+  .btn-primary-tactile {
+    @apply inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl bg-[#2B4C6F] hover:bg-[#1C334D] text-white font-bold text-sm sm:text-[15px] border border-[#1C334D] border-b-[3.5px] border-b-[#132437] shadow-sm hover:shadow-md hover:-translate-y-0.5 active:translate-y-0.5 transition-all duration-200;
+  }
+  .btn-secondary-tactile {
+    @apply inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl bg-white hover:bg-[#F7FAFC] text-[#181716] font-bold text-sm sm:text-[15px] border border-slate-300/90 border-b-[3.5px] border-b-slate-300 hover:border-b-[#2B4C6F] shadow-sm hover:shadow-md hover:-translate-y-0.5 active:translate-y-0.5 transition-all duration-200;
+  }
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+/* Custom subtle scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #F5F3EF;
+}
+::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #64B2E4;
+}
+
+/* Infinite Marquee Animation for Event Gallery */
+@keyframes marquee-left {
+  0% { transform: translateX(0%); }
+  100% { transform: translateX(-50%); }
+}
+
+.animate-marquee-left {
+  display: flex;
+  width: max-content;
+  animation: marquee-left 48s linear infinite;
+}
+
+.animate-marquee-left:hover {
+  animation-play-state: paused;
+}
+
+/* Sanfte, dezente Airflow-Animation in AcademyHeroButton (keine harte Text-Überlagerung) */
+@keyframes airway-flow-soft {
+  0% {
+    stroke-dashoffset: 380;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+.airway-flow-stream {
+  stroke-dasharray: 48 160;
+  stroke-dashoffset: 380;
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+
+.group:hover .airway-flow-stream {
+  opacity: 0.48;
+  animation: airway-flow-soft 2.6s linear infinite;
+}
+
+.group:hover .airway-flow-stream-delay-1 {
+  animation-delay: -0.65s;
+}
+
+.group:hover .airway-flow-stream-delay-2 {
+  animation-delay: -1.3s;
+}
+
+.group:hover .airway-flow-stream-delay-3 {
+  animation-delay: -1.95s;
+}
+
+/* Sanfter animierter Airflow-Übergang zwischen Hero & Section 2 */
+@keyframes hero-airway-drift {
+  0% {
+    stroke-dashoffset: 720;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+.hero-airway-pulse {
+  stroke-dasharray: 110 250;
+  animation: hero-airway-drift 11s linear infinite;
+}
+
+.hero-airway-pulse-slow {
+  stroke-dasharray: 80 280;
+  animation: hero-airway-drift 16s linear infinite;
+}
+
+.oa-hero-course:hover .oa-go {
+  transform: translateX(4px);
+}
+
+/* Scoped Styles für Section 3 (1:1 Port aus Claude-Vorlage mit neuer Typografie) */
+.oa-concept-wrap {
+  color: #13294b;
+  background: #ffffff;
+  width: 100%;
+}
+.oa-concept-wrap .oa-hero {
+  background: #0e1e38 url('https://pub-b33108412309406a9a941ddc51e9a5b9.r2.dev/open-airway-academy/oa-concept-hero.webp') right center/cover no-repeat;
+}
+.oa-subpage-hero {
+  background: #0e1e38 url('https://pub-b33108412309406a9a941ddc51e9a5b9.r2.dev/open-airway-academy/oa-concept-hero.webp') right center/cover no-repeat;
+  color: #ffffff;
+}
+.oa-concept-wrap .oa-pat-r {
+  background: #ffffff url('https://pub-b33108412309406a9a941ddc51e9a5b9.r2.dev/open-airway-academy/oa-concept-pattern.svg') no-repeat right -160px top -40px/960px auto;
+}
+.oa-concept-wrap .oa-pat-l {
+  background: #ffffff url('https://pub-b33108412309406a9a941ddc51e9a5b9.r2.dev/open-airway-academy/oa-concept-pattern.svg') no-repeat left -220px bottom -80px/960px auto;
+}
+.oa-concept-wrap .oa-step:hover .oa-step-t {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.oa-concept-wrap .oa-step:hover .oa-step-a {
+  transform: translateY(4px);
+}
+.oa-concept-wrap .oa-cta:hover {
+  background: #0b1a33 !important;
+}
+.oa-concept-wrap .oa-link:hover {
+  border-color: #13294b !important;
+}
+
+/* Dezente, architektonisch abgestimmte Mouse-Overs */
+.oa-symptom-item {
+  position: relative;
+  transition: border-color 0.35s ease;
+}
+.oa-symptom-item::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 0%;
+  height: 1.5px;
+  background-color: #2b4c6f;
+  transition: width 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.oa-symptom-item:hover::after {
+  width: 100%;
+}
+.oa-symptom-item .oa-symptom-arrow {
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.oa-symptom-item:hover .oa-symptom-arrow {
+  transform: translateX(7px);
+}
+.oa-symptom-item .oa-symptom-arrow svg {
+  transition: stroke 0.3s ease;
+}
+.oa-symptom-item:hover .oa-symptom-arrow svg {
+  stroke: #249ce3;
+}
+.oa-symptom-item .oa-symptom-title {
+  transition: color 0.28s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  display: inline-block;
+}
+.oa-symptom-item:hover .oa-symptom-title {
+  color: #2b4c6f !important;
+  transform: translateX(4px);
+}
+
+/* Kettenreaktion: Punkt bleibt exakt auf der Achse (top: 7px), leuchtender Strahl entlang der Achse */
+.oa-chain-item {
+  position: relative;
+}
+.oa-chain-item::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 6px;
+  width: 0%;
+  height: 2.5px;
+  background: linear-gradient(90deg, #64b2e4 0%, #bae6fd 65%, rgba(255, 255, 255, 0.2) 100%);
+  box-shadow: 0 0 12px rgba(100, 178, 228, 0.55);
+  transition: width 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 1;
+}
+.oa-chain-item:hover::before {
+  width: calc(100% + 40px);
+}
+.oa-chain-item .oa-chain-dot {
+  position: relative;
+  z-index: 2;
+  transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
+}
+.oa-chain-item:hover .oa-chain-dot {
+  background: #64b2e4 !important;
+  border-color: #ffffff !important;
+  transform: scale(1.25);
+  box-shadow: 0 0 0 6px rgba(100, 178, 228, 0.28), 0 0 16px rgba(100, 178, 228, 0.65);
+}
+.oa-chain-item .oa-chain-word {
+  transition: color 0.3s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  display: inline-block;
+}
+.oa-chain-item:hover .oa-chain-word {
+  color: #8ac8ee !important;
+  transform: translateX(5px);
+}
+.oa-chain-item .oa-chain-desc {
+  transition: color 0.3s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.oa-chain-item:hover .oa-chain-desc {
+  color: #ffffff !important;
+  transform: translateX(5px);
+}
+
+/* Lösung-Tabelle: Spalten bleiben 100% im Raster, sanfter Verlaufs-Fokus auf "Mit Open Airway" + Linien-Sweep */
+.oa-solution-item {
+  position: relative;
+  transition: background 0.32s ease;
+  background: linear-gradient(90deg, rgba(235, 245, 252, 0) 0%, rgba(235, 245, 252, 0) 100%);
+}
+.oa-solution-item:hover {
+  background: linear-gradient(90deg, rgba(235, 245, 252, 0) 0%, rgba(235, 245, 252, 0.45) 42%, rgba(235, 245, 252, 0.85) 100%);
+}
+.oa-solution-item::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 0%;
+  height: 2px;
+  background: linear-gradient(90deg, #13294b 0%, #3e92ca 100%);
+  transition: width 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.oa-solution-item:hover::after {
+  width: 100%;
+}
+.oa-solution-item .oa-sol-label {
+  transition: color 0.28s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  display: inline-block;
+}
+.oa-solution-item:hover .oa-sol-label {
+  color: #2b4c6f !important;
+  transform: translateX(4px);
+}
+.oa-solution-item .oa-sol-old {
+  transition: opacity 0.3s ease;
+}
+.oa-solution-item:hover .oa-sol-old {
+  opacity: 0.48;
+}
+.oa-solution-item .oa-sol-new {
+  transition: color 0.28s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  display: inline-block;
+}
+.oa-solution-item:hover .oa-sol-new {
+  color: #1c4e80 !important;
+  transform: translateX(6px);
+}
+
+.oa-hover-card {
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.3s ease,
+    background-color 0.3s ease;
+}
+.oa-hover-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(100, 178, 228, 0.65);
+  box-shadow: 0 20px 42px -16px rgba(19, 41, 75, 0.15);
+}
+.oa-hover-card .oa-hover-img {
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.oa-hover-card:hover .oa-hover-img {
+  transform: scale(1.035);
+}
+
+@media (max-width: 960px) {
+  .oa-concept-wrap .oa-split {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 40px !important;
+  }
+  .oa-concept-wrap .oa-steps {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .oa-concept-wrap .oa-step-mid {
+    border-left: none !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.18);
+    padding-left: 0 !important;
+  }
+  .oa-concept-wrap .oa-chain {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 40px !important;
+  }
+  .oa-concept-wrap .oa-line {
+    display: none !important;
+  }
+  .oa-concept-wrap .oa-row {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 8px !important;
+  }
+  .oa-concept-wrap .oa-head {
+    display: none !important;
+  }
+  .oa-concept-wrap .oa-gains {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .oa-concept-wrap .oa-h1 {
+    font-size: 44px !important;
+  }
+  .oa-concept-wrap .oa-h3 {
+    font-size: 34px !important;
+  }
+  .oa-concept-wrap .oa-sec {
+    padding-left: 20px !important;
+    padding-right: 20px !important;
+  }
+  .oa-concept-wrap .oa-box-pad {
+    padding: 40px 24px !important;
+  }
+}

@@ -1,0 +1,314 @@
+[
+  {
+    "id": "hamburg-standort",
+    "city": "Hamburg",
+    "practiceName": "Praxis für Zahnheilkunde Dr. Müller | Dr. Bethge",
+    "leadDoctor": "Dr. Matthias Müller · Tel. +49 (0)40 – 433839 · hamburg@open-airway.de",
+    "address": "Johannisbollwerk 19, 20459 Hamburg",
+    "badgeType": "standort",
+    "logo": "https://pub-b33108412309406a9a941ddc51e9a5b9.r2.dev/open-airway-academy/oa-logo-hamburg.webp",
+    "path": "/standorte/#hamburg-standort",
+    "focus": "Open Airway Standort Hamburg: Diagnostik und abgestimmte Behandlung für Kinder, Jugendliche und Erwachsene in Zusammenarbeit mit Zahnheilkunde & KFO, HNO, Neurofeedback Training, Kinder- & Jugendmedizin sowie Osteopathie."
+  },
+  {
+    "id": "dachau-standort",
+    "city": "Dachau",
+    "practiceName": "Kompetenzteam für Zahnheilkunde · Karin Bader M.Sc.",
+    "leadDoctor": "Karin Bader, M.Sc. · Tel. +49 (0)8131 3669910 · dachau@open-airway.de",
+    "address": "Schleißheimer Str. 12, 85221 Dachau",
+    "badgeType": "standort",
+    "logo": "https://pub-b33108412309406a9a941ddc51e9a5b9.r2.dev/open-airway-academy/oa-logo-dachau.webp",
+    "path": "/standorte/#dachau-standort",
+    "focus": "Open Airway Standort Dachau: Begleitung von Säuglingen (0–3), Kindern, Jugendlichen und Erwachsenen — interdisziplinär vernetzt mit Zahnheilkunde & KFO, HNO, Hebammen, Orthopädie und Osteopathie."
+  },
+  {
+    "id": "cloppenburg-ambrus",
+    "city": "Cloppenburg",
+    "practiceName": "Zahnärzte an der Soeste",
+    "leadDoctor": "Dr. Isabelle Ambrus",
+    "address": "Mühlenstraße 24, 49661 Cloppenburg",
+    "badgeType": "kooperation",
+    "path": "https://www.dr-ambrus.de",
+    "focus": "Zertifiziertes Mitglied im Open Airway Netzwerk für atemwegs- und funktionsorientierte Zahnmedizin."
+  },
+  {
+    "id": "bietigheim-buchgeister-nold",
+    "city": "Bietigheim",
+    "practiceName": "Praxis Dres. Nold",
+    "leadDoctor": "Dr. Sarah Buchgeister-Nold",
+    "address": "Rosenstraße 1, 76467 Bietigheim",
+    "badgeType": "kooperation",
+    "path": "https://www.dres-nold.de",
+    "focus": "Zertifiziertes Mitglied im Open Airway Netzwerk für atemwegs- und funktionsorientierte Zahnmedizin."
+  },
+  {
+    "id": "anklam-dabers",
+    "city": "Anklam",
+    "practiceName": "Zahnarztpraxis Dabers",
+    "leadDoctor": "Dr. Anja Dabers",
+    "address": "Pasewalker Str. 19, 17389 Anklam",
+    "badgeType": "kooperation",
+    "path": "https://zahnarzt-dabers.de",
+    "focus": "Zertifiziertes Mitglied im Open Airway Netzwerk für atemwegs- und funktionsorientierte Zahnmedizin."
+  },
+  {
+    "id": "sindelfingen-dinkelacker",
+    "city": "Sindelfingen",
+    "practiceName": "Gemeinschaftspraxis Dr. Dinkelacker und Dr. Brendel",
+    "leadDoctor": "Dr. Leonard Dinkelacker",
+    "address": "Tilsiter Straße 8, 71065 Sindelfingen",
+    "badgeType": "kooperation",
+    "path": "https://www.dinkelacker-brendel.de",
+    "focus": "Zertifiziertes Mitglied im Open Airway Netzwerk für atemwegs- und funktionsorientierte Zahnmedizin."
+  },
+  {
+    "id": "landshut-eibl",
+    "city": "Landshut",
+    "practiceName": "Zahnarztpraxis Eibl",
+    "leadDoctor": "Quirin Eibl",
+    "address": "Niedermayerstr. 10, 84028 Landshut",
+    "badgeType": "kooperation",
+    "path": "https://zahnarzt-eibl-landshut.de",
+    "focus": "Zertifiziertes Mitglied im Open Airway Netzwerk für atemwegs- und funktionsorientierte Zahnmedizin."
+  },
+  {
+    "id": "l-beck-grunau",
+    "city": "Lübeck",
+    "practiceName": "Praxis Adolfstraße",
+    "leadDoctor": "Dr. Fiona Grunau",
+    "address": "Adolfstraße 1, 23568 Lübeck",
+    "badgeType": "kooperation",
+    "path": "https://www.praxis-adolfstrasse.de",
+    "focus": "Zertifiziertes Mitglied im Open Airway Netzwerk für atemwegs- und funktionsorientierte Zahnmedizin."
+  },
+  {
+    "id": "karlstadt-g-rz",
+    "city": "Karlstadt",
+    "practiceName": "Kieferorthopädie am Main",
+    "leadDoctor": "Dr. Susanne Gürz",
+    "address": "Gemündener Straße 15-17, 97753 Karlstadt",
+    "badgeType": "kooperation",
+    "path": "https://kfo-am-main.de",
+    "focus": "Zertifiziertes Mitglied im Open Airway Netzwerk für atemwegs- und funktionsorientierte Zahnmedizin."
+  },
+  {
+    "id": "idstein-hoh",
+    "city": "Idstein",
+    "practiceName": "medicodent",
+    "leadDoctor": "Dr. Martha Hoh",
+    "address": "Rudolfstraße 2-4, 65510 Idstein",
+    "badgeType": "kooperation",
+    "path": "https://www.medicodent.net",
+    "focus": "Zertifiziertes Mitglied im Open Airway Netzwerk für atemwegs- und funktionsorientierte Zahnmedizin."
+  },
+  {
+    "id": "kiefersfelden-horn",
+    "city": "Kiefersfelden",
+    "practiceName": "PEAKDENT Zahnarztpraxis Dr. Stefan Schraml",
+    "leadDoctor": "Dr. Daniela Horn",
+    "address": "Kaiserreich Straße 4, 83088 Kiefersfelden",
+    "badgeType": "kooperation",
+    "path": "https://www.peakdent.de",
+    "focus": "Zertifiziertes Mitglied im Open Airway Netzwerk für atemwegs- und funktionsorientierte Zahnmedizin."
+  },
+  {
+    "id": "paderborn-h-ttemann-kunkel",
+    "city": "Paderborn",
+    "practiceName": "Zahnmedizinisches Zentrum Paderborn",
+    "leadDoctor": "Dr. Julia-Katharina Hüttemann-Kunkel",
+    "address": "Mersinweg 26, 33100 Paderborn",
+    "badgeType": "kooperation",
+    "path": "https://www.zm-z.de",
+    "focus": "Zertifiziertes Mitglied im Open Airway Netzwerk für atemwegs- und funktionsorientierte Zahnmedizin."
+  },
+  {
+    "id": "d-sseldorf-klein",
+    "city": "Düsseldorf",
+    "practiceName": "Zahnarztpraxis Dr. Klein",
+    "leadDoctor": "Dr. Philipp Klein",
+    "address": "Kamper Weg 173, 40627 Düsseldorf",
+    "badgeType": "kooperation",
+    "path": "https://praxis-drklein.de",
+    "focus": "Zertifiziertes Mitglied im Open Airway Netzwerk für atemwegs- und funktionsorientierte Zahnmedizin."
+  },
+  {
+    "id": "wedemark-koch",
+    "city": "Wedemark",
+    "practiceName": "WedeDent",
+    "leadDoctor": "Dr. Maren Koch",
+    "address": "Südeschfeld 3, 30900 Wedemark",
+    "badgeType": "kooperation",
+    "path": "https://wededent.de",
+    "focus": "Zertifiziertes Mitglied im Open Airway Netzwerk für atemwegs- und funktionsorientierte Zahnmedizin."
+  },
+  {
+    "id": "arnsberg-korte",
+    "city": "Arnsberg",
+    "practiceName": "Zahnarztpraxis Dr. Lintel-Höping & Partner",
+    "leadDoctor": "Julia Lotte Korte",
+    "address": "Neheimer Markt 5, 59755 Arnsberg",
+    "badgeType": "kooperation",
+    "path": "https://www.dr-lintel-hoeping.de",
+    "focus": "Zertifiziertes Mitglied im Open Airway Netzwerk für atemwegs- und funktionsorientierte Zahnmedizin."
+  },
+  {
+    "id": "erlenbach-am-main-krumb",
+    "city": "Erlenbach am Main",
+    "practiceName": "Zahnärzte Untermain",
+    "leadDoctor": "Alexandra Krumb",
+    "address": "Pfützenäcker 21, 63906 Erlenbach am Main",
+    "badgeType": "kooperation",
+    "path": "https://www.zahnaerzte-untermain.de",
+    "focus": "Zertifiziertes Mitglied im Open Airway Netzwerk für atemwegs- und funktionsorientierte Zahnmedizin."
+  },
+  {
+    "id": "oelde-leidinger",
+    "city": "Oelde",
+    "practiceName": "Kieferorthopädie Dr. Jana Leidinger M.Sc.",
+    "leadDoctor": "Dr. Jana Leidinger",
+    "address": "Herrenstraße 9, 59302 Oelde",
+    "badgeType": "kooperation",
+    "path": "https://zahnspange-oelde.de",
+    "focus": "Zertifiziertes Mitglied im Open Airway Netzwerk für atemwegs- und funktionsorientierte Zahnmedizin."
+  },
+  {
+    "id": "pullach-pach",
+    "city": "Pullach",
+    "practiceName": "Gemeinschaftspraxis für Zahnheilkunde & Oralchirurgie (zahnärzte kirchplatz 6)",
+    "leadDoctor": "Dr. Agnes-Sophia Pach",
+    "address": "Kirchplatz 6, 82049 Pullach",
+    "badgeType": "kooperation",
+    "path": "https://www.zk6.de",
+    "focus": "Zertifiziertes Mitglied im Open Airway Netzwerk für atemwegs- und funktionsorientierte Zahnmedizin."
+  },
+  {
+    "id": "potsdam-payne",
+    "city": "Potsdam",
+    "practiceName": "Smile 4 Life (Prof. Dr. Rosin & Partner)",
+    "leadDoctor": "Dr. Susanne Payne",
+    "address": "Hegelallee 14, 14467 Potsdam",
+    "badgeType": "kooperation",
+    "path": "https://smile-4-life.de",
+    "focus": "Zertifiziertes Mitglied im Open Airway Netzwerk für atemwegs- und funktionsorientierte Zahnmedizin."
+  },
+  {
+    "id": "freudenstadt-pfeiffer",
+    "city": "Freudenstadt",
+    "practiceName": "Ladar Desiree & Emil & Kollegen",
+    "leadDoctor": "Dr. Tobias Pfeiffer",
+    "address": "Hindenburgstr. 2, 72250 Freudenstadt",
+    "badgeType": "kooperation",
+    "path": "https://www.praxis-ladar.de",
+    "focus": "Zertifiziertes Mitglied im Open Airway Netzwerk für atemwegs- und funktionsorientierte Zahnmedizin."
+  },
+  {
+    "id": "pinneberg-pillich",
+    "city": "Pinneberg",
+    "practiceName": "Zahnexperten Dr. Pillich",
+    "leadDoctor": "Dr. Maik Georg Pillich",
+    "address": "Ebertpassage 4, 25421 Pinneberg",
+    "badgeType": "kooperation",
+    "path": "https://www.zahnexperten-pi.de",
+    "focus": "Zertifiziertes Mitglied im Open Airway Netzwerk für atemwegs- und funktionsorientierte Zahnmedizin."
+  },
+  {
+    "id": "eislingen-rauschenbach",
+    "city": "Eislingen",
+    "practiceName": "Zahngesundheitszentrum Rauschenbach und Kollegen",
+    "leadDoctor": "Dr. Vera Rauschenbach",
+    "address": "Hauptstrasse 59, 73054 Eislingen",
+    "badgeType": "kooperation",
+    "path": "https://www.zahnarzt-rauschenbach.de",
+    "focus": "Zertifiziertes Mitglied im Open Airway Netzwerk für atemwegs- und funktionsorientierte Zahnmedizin."
+  },
+  {
+    "id": "sindelfingen-reichardt",
+    "city": "Sindelfingen",
+    "practiceName": "Gemeinschaftspraxis Dr. Dinkelacker und Dr. Brendel",
+    "leadDoctor": "Dr. Gerd Reichardt",
+    "address": "Tilsiter Straße 8, 71065 Sindelfingen",
+    "badgeType": "kooperation",
+    "path": "https://www.dinkelacker-brendel.de",
+    "focus": "Zertifiziertes Mitglied im Open Airway Netzwerk für atemwegs- und funktionsorientierte Zahnmedizin."
+  },
+  {
+    "id": "braunschweig-richter",
+    "city": "Braunschweig",
+    "practiceName": "Privatpraxis für Mund-Kiefer-Balance",
+    "leadDoctor": "Candy Richter",
+    "address": "Berliner Straße 19, 38104 Braunschweig",
+    "badgeType": "kooperation",
+    "path": "https://dentosophie-bs.de",
+    "focus": "Zertifiziertes Mitglied im Open Airway Netzwerk für atemwegs- und funktionsorientierte Zahnmedizin."
+  },
+  {
+    "id": "m-nchen-sch-rk-mper",
+    "city": "München",
+    "practiceName": "Zahnarztpraxis Dr. Manuel Schürkämper",
+    "leadDoctor": "Dr. Manuel Schürkämper",
+    "address": "Friedrichshafener Str. 9, 81243 München",
+    "badgeType": "kooperation",
+    "path": "https://www.mein-zahnarzt-muenchen.de",
+    "focus": "Zertifiziertes Mitglied im Open Airway Netzwerk für atemwegs- und funktionsorientierte Zahnmedizin."
+  },
+  {
+    "id": "kirchbichl-scott",
+    "city": "Kirchbichl",
+    "practiceName": "Die Pappenschlosserei",
+    "leadDoctor": "Dr. Shawn Scott",
+    "address": "Oberndorferstraße 39, 6322 Kirchbichl (AT)",
+    "badgeType": "kooperation",
+    "path": "https://www.diepappenschlosserei.at",
+    "focus": "Zertifiziertes Mitglied im Open Airway Netzwerk für atemwegs- und funktionsorientierte Zahnmedizin."
+  },
+  {
+    "id": "mellrichstadt-streit",
+    "city": "Mellrichstadt",
+    "practiceName": "dentaMEDIC",
+    "leadDoctor": "Dr. David Streit",
+    "address": "Stockheimer Straße 12, 97638 Mellrichstadt",
+    "badgeType": "kooperation",
+    "path": "https://www.dentamedic.de",
+    "focus": "Zertifiziertes Mitglied im Open Airway Netzwerk für atemwegs- und funktionsorientierte Zahnmedizin."
+  },
+  {
+    "id": "hannover-teschner",
+    "city": "Hannover",
+    "practiceName": "Zahnwelt Hannover",
+    "leadDoctor": "Dr. Hilmar Teschner",
+    "address": "Hildesheimer Str. 25, 30169 Hannover",
+    "badgeType": "kooperation",
+    "path": "https://www.zahnwelt-hannover.de",
+    "focus": "Zertifiziertes Mitglied im Open Airway Netzwerk für atemwegs- und funktionsorientierte Zahnmedizin."
+  },
+  {
+    "id": "stuttgart-trbola",
+    "city": "Stuttgart",
+    "practiceName": "Zahnzentrum Stuttgart Mitte",
+    "leadDoctor": "Dr. Ulrike Trbola",
+    "address": "Paulinenstraße 53, 70178 Stuttgart",
+    "badgeType": "kooperation",
+    "path": "https://zahnzentrum-stuttgart.com",
+    "focus": "Zertifiziertes Mitglied im Open Airway Netzwerk für atemwegs- und funktionsorientierte Zahnmedizin."
+  },
+  {
+    "id": "plochingen-vo",
+    "city": "Plochingen",
+    "practiceName": "Zahnärzte im Hundertwasserhaus",
+    "leadDoctor": "Dr. Anna-Katharina Voß",
+    "address": "Neckarstr. 3, 73207 Plochingen",
+    "badgeType": "kooperation",
+    "path": "https://www.beiter-keck.de",
+    "focus": "Zertifiziertes Mitglied im Open Airway Netzwerk für atemwegs- und funktionsorientierte Zahnmedizin."
+  },
+  {
+    "id": "darmstadt-weber",
+    "city": "Darmstadt",
+    "practiceName": "Dr. Weber + Kollegen",
+    "leadDoctor": "Dr. Martin Weber",
+    "address": "Donnersbergring 16, 64295 Darmstadt",
+    "badgeType": "kooperation",
+    "path": "https://www.zahnarzt-weber-darmstadt.de",
+    "focus": "Zertifiziertes Mitglied im Open Airway Netzwerk für atemwegs- und funktionsorientierte Zahnmedizin."
+  }
+]
