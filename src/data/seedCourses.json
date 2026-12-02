@@ -1,7 +1,7 @@
 [
   {
     "id": "kurs-2",
-    "code": "MODUL 2",
+    "code": "KURS 2",
     "moduleNumber": "Kurs 2",
     "title": "Grundlegende Diagnostik und Behandlung der Atemwege im Praxisalltag umsetzen",
     "subtitle": "Was müssen Zahnärzte und Kieferorthopäden über Airway und Schlaf wissen und wie lassen sich die Erkenntnisse direkt in die tägliche Therapie integrieren?",
@@ -47,7 +47,7 @@
       {
         "id": "m2-p1",
         "type": "pdf",
-        "title": "Offizielles Kurs-Exposé & Curriculum Kurs 2 (EN)",
+        "title": "Kursbeschreibung & Ablaufplan Kurs 2 (EN)",
         "description": "Vollständiges Handout und Ablaufplan für Highlight Towers München.",
         "meta": "PDF · 2.4 MB",
         "url": "https://open-airway.de/wp-content/uploads/2026/10/OpenAirway_Course2_EN.pdf",
@@ -66,7 +66,7 @@
   },
   {
     "id": "kurs-3",
-    "code": "MODUL 3",
+    "code": "KURS 3",
     "moduleNumber": "Kurs 3",
     "title": "Airway-Aspekte bei Kindern und Jugendlichen in der kieferorthopädischen Praxis",
     "subtitle": "Function Defines Form — frühzeitige Erkennung von Wachstums- und Atemwegsstörungen und gezielte Frühintervention",
@@ -123,7 +123,7 @@
   },
   {
     "id": "kurs-4",
-    "code": "MODUL 4",
+    "code": "KURS 4",
     "moduleNumber": "Kurs 4",
     "title": "Atmung und Schlaf richtig verstehen",
     "subtitle": "Atemphysiologie, Schlafgesundheit und HNO-Aspekte für die Zahnmedizin",
@@ -179,7 +179,7 @@
   },
   {
     "id": "kurs-5",
-    "code": "MODUL 5",
+    "code": "KURS 5",
     "moduleNumber": "Kurs 5",
     "title": "Airway im Praxisalltag: Vom Wissen zur Umsetzung",
     "subtitle": "Once you see, you cannot unsee it: Was können wir in der täglichen Arbeit in der Praxis tun?",
@@ -225,8 +225,8 @@
       {
         "id": "m5-p1",
         "type": "pdf",
-        "title": "Curriculum & Standort-Leitfaden Kurs 5 (EN)",
-        "description": "Alle organisatorischen Details zum Umsetzungsmodul.",
+        "title": "Kursbeschreibung & Standort-Leitfaden Kurs 5 (EN)",
+        "description": "Alle organisatorischen Details zu Kurs 5.",
         "meta": "PDF · 2.6 MB",
         "url": "https://open-airway.de/wp-content/uploads/2026/10/OpenAirway_Course5_EN.pdf",
         "updatedAt": "2026-10-30"
@@ -235,23 +235,23 @@
   },
   {
     "id": "kfo-curriculum",
-    "code": "CURRICULUM · 4 MODULE JE 2 TAGE",
+    "code": "KFO ALIGNER CURRICULUM · 4 × 2 TAGE",
     "moduleNumber": "KFO Aligner Curriculum 2027",
     "title": "KFO Aligner Curriculum: Airway/Schlaf, Funktion/Okklusion und Ästhetik",
-    "subtitle": "Wer den Atemweg mitdenkt, plant Zahnbewegung anders. Vier Module à 2 Tage in Frankfurt am Main.",
+    "subtitle": "Wer den Atemweg mitdenkt, plant Zahnbewegung anders. Vier Kursblöcke à 2 Tage in Frankfurt am Main.",
     "dates": "14.–15. Mai · 25.–26. Juni · 01.–02. Oktober · 12.–13. November 2027",
-    "schedule": "4 Module je 2 Tage (Fr & Sa)",
+    "schedule": "4 Kursblöcke je 2 Tage (Fr & Sa)",
     "location": "Frankfurt am Main",
     "venueName": "Frankfurt am Main (Zentrum)",
     "venueAddress": "Frankfurt am Main (Zentrum)",
     "language": "Deutsch",
-    "cmePoints": "4 Module à 2 Tage · Teilnahmezertifikat",
+    "cmePoints": "4 Kursblöcke à 2 Tage · Teilnahmezertifikat",
     "priceNet": 5000,
-    "priceLabel": "5.000 € zzgl. MwSt. (alle 4 Module)",
-    "discountNote": "Gesamtes 4-Modul-Curriculum",
+    "priceLabel": "5.000 € zzgl. MwSt. (alle 4 Kursblöcke)",
+    "discountNote": "Gesamtes KFO Aligner Curriculum",
     "targetAudience": "Zahnärztinnen und Zahnärzte",
     "speakers": ["Dr. Josef Diemer"],
-    "summary": "Wohin sollten die Zähne bewegt werden, und was bedeutet das für die Atemwege? Vier Module mit Dr. Josef Diemer über die Aligner-Therapie unter Berücksichtigung von Airway/Schlaf, Funktion/Okklusion und Ästhetik.",
+    "summary": "Wohin sollten die Zähne bewegt werden, und was bedeutet das für die Atemwege? Vier Kursblöcke mit Dr. Josef Diemer über die Aligner-Therapie unter Berücksichtigung von Airway/Schlaf, Funktion/Okklusion und Ästhetik.",
     "contents": [
       "Basiswissen aus der Kieferorthopädie",
       "Befunde aus der Schlafanalyse und ihre Bedeutung für die Alignertherapie",
@@ -272,7 +272,7 @@
         "id": "kfo-p1",
         "type": "pdf",
         "title": "KFO Aligner Curriculum Broschüre 2027 (DE)",
-        "description": "Modulübersicht 1 bis 4 in Frankfurt am Main mit Dr. Josef Diemer.",
+        "description": "Übersicht der Kursblöcke 1 bis 4 in Frankfurt am Main mit Dr. Josef Diemer.",
         "meta": "PDF · 1.9 MB",
         "url": "https://open-airway.de/wp-content/uploads/2026/11/OpenAirway_KFO_Aligner_A5.pdf",
         "updatedAt": "2026-11-10"

@@ -18,7 +18,7 @@ interface AcademyHeroButtonProps {
 export const AcademyHeroButton: React.FC<AcademyHeroButtonProps> = ({
   to = '/kurse/',
   onClick,
-  text = 'Kurs-Curriculum ansehen',
+  text = 'Kurse & Termine',
   subText,
   className = '',
 }) => {
@@ -49,14 +49,14 @@ export const AcademyHeroButton: React.FC<AcademyHeroButtonProps> = ({
               <stop offset="22%" stopColor="#64B2E4" stopOpacity="0.16" />
               <stop offset="50%" stopColor="#64B2E4" stopOpacity="0.06" />
               <stop offset="82%" stopColor="#64B2E4" stopOpacity="0.16" />
-              <stop offset="100%" stopColor="#64B2E4" stopOpacity="0.30" />
+              <stop offset="100%" stopColor="#FCDC34" stopOpacity="0.38" />
             </linearGradient>
             <linearGradient id="oaAirflowHoverGrad" x1="0%" y1="0%" x2="100%" y2="0%">
               <stop offset="0%" stopColor="#7CC4F0" stopOpacity="0.72" />
               <stop offset="22%" stopColor="#7CC4F0" stopOpacity="0.22" />
               <stop offset="52%" stopColor="#7CC4F0" stopOpacity="0.12" />
-              <stop offset="80%" stopColor="#7CC4F0" stopOpacity="0.28" />
-              <stop offset="100%" stopColor="#BAE6FD" stopOpacity="0.65" />
+              <stop offset="82%" stopColor="#FCDC34" stopOpacity="0.45" />
+              <stop offset="100%" stopColor="#FCDC34" stopOpacity="0.82" />
             </linearGradient>
           </defs>
 
@@ -71,6 +71,15 @@ export const AcademyHeroButton: React.FC<AcademyHeroButtonProps> = ({
             className="fill-[#2B4C6F] group-hover:fill-[#1C334D] stroke-[#64B2E4] group-hover:stroke-[#8AC8EE] transition-colors duration-300"
             strokeWidth="1.75"
             strokeLinejoin="round"
+          />
+          {/* Dezenter gelber Akzent entlang der abgeschrägten Ecke oben rechts */}
+          <path
+            d="M 332,1 L 340,1 L 376,21 L 376,28"
+            stroke="#FCDC34"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="opacity-75 group-hover:opacity-100 transition-opacity duration-300"
           />
 
           {/* 4 hauchdünne, sehr dezente Airflow-Grundlinien */}
@@ -159,7 +168,7 @@ export const AcademyHeroButton: React.FC<AcademyHeroButtonProps> = ({
               )}
             </div>
           </div>
-          <ArrowRight className="w-5 h-5 text-[#64B2E4] group-hover:text-white group-hover:translate-x-1 transition-all flex-shrink-0" />
+          <ArrowRight className="w-5 h-5 text-[#FCDC34] group-hover:translate-x-1 transition-all flex-shrink-0" />
         </div>
       </div>
     </Link>

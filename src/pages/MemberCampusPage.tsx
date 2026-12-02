@@ -122,7 +122,7 @@ export const MemberCampusPage: React.FC = () => {
               Mitgliederbereich für Kursteilnehmer
             </h1>
             <p className="text-base sm:text-lg text-[#C3D1E1] leading-relaxed max-w-2xl">
-              Nach Ihrer Kursanmeldung werden Ihre gebuchten Module hier automatisch freigeschaltet: Dauerhafter Zugriff auf Video-Aufzeichnungen, Skripte, Fachartikel und Praxisvorlagen.
+              Nach Ihrer Kursanmeldung werden Ihre gebuchten Kurse hier automatisch freigeschaltet: Dauerhafter Zugriff auf Video-Aufzeichnungen, Skripte, Fachartikel und Praxisvorlagen.
             </p>
           </div>
         </section>
@@ -228,7 +228,7 @@ export const MemberCampusPage: React.FC = () => {
             </h1>
             <p className="text-sm text-slate-500">
               {member?.practiceName} · {member?.email} ·{' '}
-              <strong className="text-[#2B4C6F]">{unlockedCourses.length} Kurs-Module freigeschaltet</strong>
+              <strong className="text-[#2B4C6F]">{unlockedCourses.length} Kurse freigeschaltet</strong>
             </p>
           </div>
 
@@ -339,7 +339,7 @@ export const MemberCampusPage: React.FC = () => {
         {lockedCourses.length > 0 && (
           <div className="space-y-5 pt-4">
             <h3 className="text-lg font-extrabold text-slate-700">
-              Weitere Akademie-Module (nach Buchung verfügbar)
+              Weitere Akademie-Kurse (nach Buchung verfügbar)
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {lockedCourses.map((lc) => (
@@ -361,7 +361,7 @@ export const MemberCampusPage: React.FC = () => {
                     to={`/kurse/#${lc.id}`}
                     className="text-xs font-bold text-[#2B4C6F] hover:underline inline-flex items-center gap-1"
                   >
-                    <span>Modul ansehen &amp; buchen</span>
+                    <span>Kurs ansehen &amp; buchen</span>
                     <ArrowRight className="w-3 h-3" />
                   </Link>
                 </div>

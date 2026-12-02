@@ -236,6 +236,7 @@ function devApiPlugin(): Plugin {
             createdAt: new Date().toISOString(),
             mode: payload.mode === 'booking' ? 'booking' : 'expose',
             selectedCourseIds: selectedIds,
+            courseQuantities: payload.courseQuantities && typeof payload.courseQuantities === 'object' ? payload.courseQuantities : {},
             totalNet: Number(payload.totalNet || 0),
             titlePrefix: payload.titlePrefix || '',
             name: String(payload.name),
@@ -280,8 +281,8 @@ function devApiPlugin(): Plugin {
             campusEmail: newBooking.email,
             issuedAccessCode,
             message: isBooking
-              ? 'Ihre verbindliche Kursanmeldung ist eingegangen. Ihr persönlicher Mitglieder-Campus wurde automatisch für die gebuchten Module freigeschaltet.'
-              : 'Vielen Dank. Das gewünschte Curriculum-Exposé sowie die Terminunterlagen wurden für Sie bereitgestellt.',
+              ? 'Ihre verbindliche Kursanmeldung ist eingegangen. Ihr persönlicher Mitglieder-Campus wurde automatisch für die gebuchten Kurse freigeschaltet.'
+              : 'Vielen Dank. Das gewünschte Infopaket sowie die Terminunterlagen wurden für Sie bereitgestellt.',
           });
         }
 

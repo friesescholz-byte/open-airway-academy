@@ -16,7 +16,12 @@
     <priority>0.95</priority>
   </url>
   <url>
-    <loc>https://open-airway.de/ueber-uns/</loc>
+    <loc>https://open-airway.de/akademie/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://open-airway.de/dozenten/</loc>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
   </url>
@@ -24,6 +29,16 @@
     <loc>https://open-airway.de/standorte/</loc>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://open-airway.de/standorte/dachau/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://open-airway.de/standorte/hamburg/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://open-airway.de/impressum/</loc>

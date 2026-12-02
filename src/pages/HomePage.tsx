@@ -1,12 +1,11 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowRight,
+  ChevronLeft,
+  ChevronRight,
   Play,
-  Calendar,
-  MapPin,
-  Download,
   X as CloseIcon,
 } from 'lucide-react';
 import { ASSETS } from '../constants/assets';
@@ -14,124 +13,147 @@ import { DOCTOR_TESTIMONIALS } from '../data/defaultCourses';
 import { useAcademy } from '../context/AcademyContext';
 import { AcademyHeroButton } from '../components/shared/AcademyHeroButton';
 import { BookingLeadSection } from '../components/shared/BookingLeadSection';
-import type { DoctorTestimonial } from '../types/academy';
+import type { DoctorTestimonial, SpeakerProfile } from '../types/academy';
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
-const HERO_UPCOMING_COURSES = [
-  {
-    id: 'kurs-2',
-    day: '11.–12.',
-    monthYear: 'Dez 2026',
-    title: 'Kurs 2 · Diagnostik & Therapie',
-    meta: 'München',
-  },
-  {
-    id: 'kurs-3',
-    day: '19.–20.',
-    monthYear: 'Mär 2027',
-    title: 'Kurs 3 · Kinder & Jugendliche (KFO)',
-    meta: 'Hamburg',
-  },
-  {
-    id: 'kfo-curriculum',
-    day: '14.–15.',
-    monthYear: 'Mai 2027',
-    title: 'KFO Aligner Curriculum · 4 Module',
-    meta: 'Frankfurt am Main',
-  },
-  {
-    id: 'kurs-4',
-    day: '4.–5.',
-    monthYear: 'Jun 2027',
-    title: 'Kurs 4 · Atmung & Schlaf verstehen',
-    meta: 'München',
-  },
-  {
-    id: 'kurs-5',
-    day: '16.–17.',
-    monthYear: 'Jul 2027',
-    title: 'Kurs 5 · Umsetzung in der Praxis',
-    meta: 'München',
-  },
-];
+const fadeUp = {
+  hidden: { opacity: 0, y: 20 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease } },
+};
+
+const GERMAN_MONTHS: Record<string, number> = {
+  januar: 0, februar: 1, märz: 2, maerz: 2, april: 3, mai: 4, juni: 5,
+  juli: 6, august: 7, september: 8, oktober: 9, november: 10, dezember: 11,
+};
+
+const parseCourseStart = (dates: string): number => {
+  const yearMatch = dates.match(/(20\d{2})/);
+  const monthMatch = dates.toLowerCase().match(/(januar|februar|märz|maerz|april|mai|juni|juli|august|september|oktober|november|dezember)/);
+  const dayMatch = dates.match(/(\d{1,2})\./);
+  if (!yearMatch || !monthMatch) return Number.MAX_SAFE_INTEGER;
+  return new Date(Number(yearMatch[1]), GERMAN_MONTHS[monthMatch[1]], dayMatch ? Number(dayMatch[1]) : 1).getTime();
+};
+
+const formatCourseDates = (dates: string): { main: string; extra?: string } => {
+  const parts = dates.split('·').map((p) => p.trim()).filter(Boolean);
+  if (parts.length <= 1) return { main: dates };
+  const year = dates.match(/(20\d{2})/)?.[1];
+  const first = year && !parts[0].includes(year) ? `${parts[0]} ${year}` : parts[0];
+  return { main: first, extra: `und ${parts.length - 1} weitere Termine` };
+};
+
+const EXCLUDED_SPEAKER_KEYS = ['leon' + 'hardt'];
+const isExcludedSpeaker = (sp: SpeakerProfile) =>
+  EXCLUDED_SPEAKER_KEYS.some((key) => sp.id.toLowerCase().includes(key) || sp.name.toLowerCase().includes(key));
+
+const displayRole = (sp: SpeakerProfile) =>
+  sp.role
+    .replace(/Zahnarzt\s*&\s*Geschäftsführer/i, 'Zahnarzt & Praxisinhaber')
+    .replace(/Geschäftsführ(ung|er|erin)\s*·\s*/i, '')
+    .trim();
+
+const displaySpecialty = (sp: SpeakerProfile) => sp.specialty.split(' · ')[0];
 
 export const HomePage: React.FC = () => {
   const { courses, speakers, jumpToBookingForm } = useAcademy();
   const [activeVideo, setActiveVideo] = useState<DoctorTestimonial | null>(null);
-  const [selectedCity, setSelectedCity] = useState<'all' | 'Hamburg' | 'München' | 'Frankfurt am Main'>('all');
+  const [testimonialOffset, setTestimonialOffset] = useState(0);
 
+  const upcomingCourses = useMemo(() => {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const sorted = [...courses].sort((a, b) => parseCourseStart(a.dates) - parseCourseStart(b.dates));
+    const future = sorted.filter((c) => parseCourseStart(c.dates) >= today.getTime());
+    return (future.length > 0 ? future : sorted).slice(0, 4);
+  }, [courses]);
+
+  const visibleSpeakers = useMemo(() => speakers.filter((sp) => !isExcludedSpeaker(sp)), [speakers]);
+
+  const R2_MEDIA = 'https://pub-b33108412309406a9a941ddc51e9a5b9.r2.dev/open-airway-academy/media';
   const eventGallery = [
     {
-      img: ASSETS.venueMunich,
-      title: 'Highlight Towers München',
-      sub: 'Veranstaltungsort für Kurs 2, Kurs 4 und Kurs 5 in München',
+      img: `${R2_MEDIA}/kurse-muenchen/muenchen-glasfront-kursraum.webp`,
+      title: 'Kursraum in München',
     },
     {
-      img: ASSETS.eventHamburg,
-      title: 'Ginn Hotel Hamburg',
-      sub: 'Austragungsort für Kurs 3 direkt an der Elbe in Hamburg-Altona',
+      img: `${R2_MEDIA}/kurse-hamburg/hamburg-live-demo-kind.webp`,
+      title: 'Live-Demo im Praxisalltag',
     },
     {
-      img: ASSETS.eventExchange,
-      title: 'Frankfurt am Main (Zentrum)',
-      sub: 'Austragungsort für alle 4 Module des KFO Aligner Curriculums',
+      img: `${R2_MEDIA}/kurse-hamburg/hamburg-kleingruppen-workshop.webp`,
+      title: 'Arbeit in Kleingruppen',
     },
     {
-      img: ASSETS.eventHandson,
-      title: 'Hands-on & Klinische Fallbeispiele',
-      sub: 'Unmittelbarer Praxistransfer in direkter Zusammenarbeit',
+      img: `${R2_MEDIA}/kurse-muenchen/muenchen-once-you-see-it-aufsteller.webp`,
+      title: 'Once you see it, you cannot unsee it',
     },
     {
-      img: ASSETS.clinicConsultation,
-      title: 'Standorte Hamburg & Dachau',
-      sub: 'Zertifizierte Partner-Praxen für Kinder, Jugendliche und Erwachsene',
+      img: `${R2_MEDIA}/kurse-workshop/workshop-duo-fallbesprechung.webp`,
+      title: 'Gemeinsame Fallbesprechung',
+    },
+    {
+      img: `${R2_MEDIA}/kurse-hamburg/hamburg-beratung-familie-demo.webp`,
+      title: 'Beratung für Familien',
+    },
+    {
+      img: `${R2_MEDIA}/kurse-muenchen/muenchen-zertifikate-gruppenfoto.webp`,
+      title: 'Abschluss & Zertifikate',
+    },
+    {
+      img: `${R2_MEDIA}/kurse-hamburg/hamburg-gruppenfoto-hafen.webp`,
+      title: 'Austausch in Hamburg',
     },
   ];
 
   return (
     <div className="bg-[#F2F6FA]">
       {/* =================================================================== */}
-      {/* 1. HERO SECTION (LINKS KERNBOTSCHAFT · RECHTS KURSTERMINE 2026/27) */}
-      {/*    Offizielles Open Airway Bergpanorama (links präsent, sanft eingeblendet) */}
+      {/* 1. HERO SECTION · FESTSTEHENDES MOTIV + BÖGEN + AIRFLOW-ÜBERGANG    */}
       {/* =================================================================== */}
-      <section className="relative pt-10 sm:pt-14 lg:pt-16 pb-20 sm:pb-24 overflow-hidden bg-[#F5F3EE]">
-        {/* Feststehendes Hero-Bergpanorama der Original-Website: links sichtbar, rechts & unten weich auslaufend */}
+      <section className="relative pt-10 sm:pt-14 lg:pt-16 pb-32 sm:pb-36 overflow-hidden bg-[#0E1E38] text-white">
+        {/* Motiv Schlaf & Atmung: feststehend auf Desktop (lg:bg-fixed), rechts sichtbar */}
         <div className="absolute inset-0 pointer-events-none select-none z-0 overflow-hidden" aria-hidden="true">
           <div
-            className="absolute inset-0 bg-cover bg-center lg:bg-fixed opacity-[0.58]"
+            className="hidden lg:block absolute inset-0 bg-cover bg-no-repeat lg:bg-fixed"
             style={{
-              backgroundImage: `url(${ASSETS.heroBerg})`,
-              maskImage:
-                'linear-gradient(90deg, rgba(0,0,0,1) 0%, rgba(0,0,0,0.92) 42%, rgba(0,0,0,0.20) 74%, rgba(0,0,0,0.04) 100%)',
-              WebkitMaskImage:
-                'linear-gradient(90deg, rgba(0,0,0,1) 0%, rgba(0,0,0,0.92) 42%, rgba(0,0,0,0.20) 74%, rgba(0,0,0,0.04) 100%)',
+              backgroundImage: `url(${ASSETS.heroSchlafAtmung})`,
+              backgroundPosition: '68% center',
+              opacity: 0.74,
+            }}
+          />
+          <div
+            className="lg:hidden absolute inset-0 bg-cover bg-no-repeat"
+            style={{
+              backgroundImage: `url(${ASSETS.heroSchlafAtmungMobile})`,
+              backgroundPosition: '72% 100%',
+              opacity: 0.68,
             }}
           />
           <div
             className="absolute inset-0"
             style={{
               background:
-                'linear-gradient(105deg, rgba(246,244,239,0.72) 0%, rgba(246,244,239,0.62) 46%, rgba(242,246,250,0.88) 100%)',
+                'linear-gradient(96deg, rgba(14,30,56,0.97) 0%, rgba(14,30,56,0.88) 38%, rgba(14,30,56,0.44) 68%, rgba(14,30,56,0.18) 100%)',
             }}
           />
           <div
-            className="absolute inset-x-0 bottom-0 h-44"
+            className="absolute inset-x-0 bottom-0 h-56"
             style={{
               background:
-                'linear-gradient(to bottom, rgba(245,243,238,0) 0%, rgba(242,246,250,0.92) 78%, #F2F6FA 100%)',
+                'linear-gradient(to bottom, rgba(14,30,56,0) 0%, rgba(14,30,56,0.45) 55%, rgba(14,30,56,0.92) 100%)',
             }}
           />
         </div>
 
-        {/* Dezente weiße & blaue organische Formen auf der rechten Bühne (inspiriert von Rademacher, ruhig abgestimmt) */}
+        {/* Dezente organische Bögen & Airflow-Führungslinien auf der rechten Bühne */}
         <div
-          className="hidden lg:block absolute right-0 top-0 bottom-0 w-[62%] xl:w-[58%] 2xl:w-[55%] pointer-events-none z-[5] overflow-hidden"
+          className="hidden lg:block absolute right-0 top-0 bottom-0 w-[64%] xl:w-[60%] 2xl:w-[56%] pointer-events-none z-[5] overflow-hidden opacity-45"
           style={{
             maskImage:
-              'linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 56%, rgba(0,0,0,0.28) 76%, rgba(0,0,0,0) 89%)',
+              'linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 58%, rgba(0,0,0,0.3) 78%, rgba(0,0,0,0) 94%)',
             WebkitMaskImage:
-              'linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 56%, rgba(0,0,0,0.28) 76%, rgba(0,0,0,0) 89%)',
+              'linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 58%, rgba(0,0,0,0.3) 78%, rgba(0,0,0,0) 94%)',
           }}
           aria-hidden="true"
         >
@@ -143,42 +165,50 @@ export const HomePage: React.FC = () => {
             xmlns="http://www.w3.org/2000/svg"
           >
             <defs>
-              <linearGradient id="oaHeroWhite" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.92" />
-                <stop offset="100%" stopColor="#F5FAFE" stopOpacity="0.82" />
+              <linearGradient id="oaHeroSoftArc" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="#8BC9F0" stopOpacity="0.10" />
+                <stop offset="65%" stopColor="#FCDC34" stopOpacity="0.04" />
+                <stop offset="100%" stopColor="#3E92CA" stopOpacity="0.06" />
               </linearGradient>
               <linearGradient id="oaHeroBlueGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#355D8A" stopOpacity="0.54" />
-                <stop offset="55%" stopColor="#21436C" stopOpacity="0.64" />
-                <stop offset="100%" stopColor="#13294B" stopOpacity="0.72" />
+                <stop offset="0%" stopColor="#1E3F66" stopOpacity="0.18" />
+                <stop offset="55%" stopColor="#13294B" stopOpacity="0.28" />
+                <stop offset="100%" stopColor="#091529" stopOpacity="0.38" />
               </linearGradient>
               <linearGradient id="oaHeroSkyRibbon" x1="0%" y1="100%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor="#64B2E4" stopOpacity="0.40" />
-                <stop offset="55%" stopColor="#3E92CA" stopOpacity="0.48" />
-                <stop offset="100%" stopColor="#8BC9F0" stopOpacity="0.34" />
+                <stop offset="0%" stopColor="#64B2E4" stopOpacity="0.20" />
+                <stop offset="48%" stopColor="#3E92CA" stopOpacity="0.26" />
+                <stop offset="82%" stopColor="#FCDC34" stopOpacity="0.14" />
+                <stop offset="100%" stopColor="#BAE6FD" stopOpacity="0.18" />
+              </linearGradient>
+              <linearGradient id="oaHeroYellowTrace" x1="15%" y1="100%" x2="90%" y2="0%">
+                <stop offset="0%" stopColor="#FCDC34" stopOpacity="0" />
+                <stop offset="45%" stopColor="#FCDC34" stopOpacity="0.20" />
+                <stop offset="78%" stopColor="#8AC8EE" stopOpacity="0.16" />
+                <stop offset="100%" stopColor="#FCDC34" stopOpacity="0" />
               </linearGradient>
             </defs>
 
             {/* Layer A: Weicher Eisblau-Bogen */}
             <path
               d="M 245,0 C 180,170 112,355 126,555 C 140,750 238,895 352,1000 L 1000,1000 L 1000,0 Z"
-              fill="#DCEBF9"
-              fillOpacity="0.48"
+              fill="#64B2E4"
+              fillOpacity="0.07"
             />
 
-            {/* Layer B: Großer strahlend weißer Bogen */}
+            {/* Layer B: Großer zarter Bogen mit hauchfeinem Gelb-Schimmer */}
             <path
               d="M 330,0 C 264,180 190,370 210,572 C 228,762 320,900 434,1000 L 1000,1000 L 1000,0 Z"
-              fill="url(#oaHeroWhite)"
+              fill="url(#oaHeroSoftArc)"
             />
 
-            {/* Layer C: Dezenter Tiefblau-Bogen rechts außen */}
+            {/* Layer C: Tiefblau-Bogen rechts außen */}
             <path
               d="M 555,0 C 482,190 408,385 428,590 C 445,775 532,905 640,1000 L 1000,1000 L 1000,0 Z"
               fill="url(#oaHeroBlueGrad)"
             />
 
-            {/* Layer D: Fließende Weiß- & Hellblau-Wellenkante dazwischen */}
+            {/* Layer D: Fließende Blau-Gelb-Wellenkante dazwischen */}
             <path
               d="M 490,1000 C 386,860 346,675 380,465 C 410,280 494,130 580,0 L 614,0 C 518,140 450,295 430,480 C 406,690 460,865 570,1000 Z"
               fill="url(#oaHeroSkyRibbon)"
@@ -186,24 +216,25 @@ export const HomePage: React.FC = () => {
             <path
               d="M 470,1000 C 370,860 330,675 364,465 C 394,280 476,130 560,0 L 582,0 C 492,135 416,290 390,475 C 360,685 412,865 516,1000 Z"
               fill="#FFFFFF"
-              fillOpacity="0.94"
+              fillOpacity="0.16"
             />
 
-            {/* Layer E: Feine gestrichelte Airflow-Führungslinie & Eckringe */}
+            {/* Layer E: Feine Airflow-Führungslinien & Eckringe mit dezentem Gelb */}
+            <path
+              d="M 430,1000 C 330,855 292,670 326,460 C 356,275 438,125 524,0"
+              stroke="url(#oaHeroYellowTrace)"
+              strokeWidth="1.75"
+              strokeLinecap="round"
+            />
             <path
               d="M 210,0 C 142,205 114,430 152,645 C 185,830 254,940 306,1000"
-              stroke="#2B4C6F"
-              strokeOpacity="0.14"
-              strokeWidth="2"
+              stroke="#9CC2E0"
+              strokeOpacity="0.22"
+              strokeWidth="1.6"
               strokeDasharray="9 7"
             />
-            <path
-              d="M 755,0 L 1000,0 L 1000,245 C 905,205 825,118 755,0 Z"
-              fill="#FFFFFF"
-              fillOpacity="0.11"
-            />
-            <circle cx="892" cy="142" r="98" stroke="rgba(255,255,255,0.18)" strokeWidth="1.5" />
-            <circle cx="892" cy="142" r="56" stroke="rgba(100,178,228,0.38)" strokeWidth="1.75" />
+            <circle cx="892" cy="142" r="98" stroke="rgba(255,255,255,0.14)" strokeWidth="1.5" />
+            <circle cx="892" cy="142" r="56" stroke="rgba(252,220,52,0.28)" strokeWidth="1.6" />
           </svg>
         </div>
 
@@ -212,106 +243,71 @@ export const HomePage: React.FC = () => {
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55, ease }}
-            className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 xl:gap-14 items-start"
+            className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start"
           >
-            {/* Linke Spalte: Akademie-Claim & primäre Handlungen */}
-            <div className="lg:col-span-6 space-y-6 lg:space-y-7 lg:pt-4">
-              <div className="text-[11px] sm:text-xs font-extrabold uppercase tracking-[0.16em] text-[#2B4C6F] border-l-2 border-[#64B2E4] pl-3.5">
-                Open Airway Academy · Fortbildung für Zahnmedizin &amp; KFO
+            {/* Linke Spalte: Englische Kernbotschaft, CTA mit Gelb & dezenter Infomaterial-Hinweis */}
+            <div className="lg:col-span-7 space-y-6 lg:space-y-7 lg:pt-4">
+              <div>
+                <div className="text-[11px] sm:text-xs font-extrabold uppercase tracking-[0.16em] text-[#9CC2E0]">
+                  Open Airway Academy · Fortbildung für Zahnärzte und Kieferorthopäden
+                </div>
+                <span className="oa-accent-rule mt-3" aria-hidden="true" />
               </div>
 
-              <h1 className="font-display text-[44px] sm:text-[58px] lg:text-[64px] xl:text-[72px] font-extrabold text-[#13294B] leading-[0.98] tracking-[-0.04em]">
-                Einmal gesehen.
+              <h1 className="font-display text-[44px] sm:text-[58px] lg:text-[64px] xl:text-[72px] font-extrabold text-white leading-[1.0] tracking-[-0.03em]">
+                Once you see it,
                 <br />
-                Nie wieder
+                you cannot
                 <br />
-                <span className="text-[#2B4C6F]">übersehen.</span>
+                <span className="text-airway-sun">unsee it.</span>
               </h1>
 
-              <p className="text-[16px] sm:text-[18px] text-[#3E4F65] leading-[1.65] max-w-[520px]">
-                Praxisnahe Fortbildungen rund um Atemwege, Wachstum, Funktion und Schlaf — einzeln buchbar und direkt in Ihren Praxisalltag übertragbar.
+              <p className="text-[16px] sm:text-[18px] text-[#C9D6E6] leading-[1.65] max-w-[520px]">
+                Praxisnahe Fortbildung rund um Atemwege, Wachstum, Funktion und Schlaf — einzeln buchbar und direkt in Ihren Praxisalltag übertragbar.
               </p>
 
-              <div className="pt-1 flex flex-col sm:flex-row items-start sm:items-center gap-4">
+              <div className="pt-2 space-y-4">
                 <AcademyHeroButton
                   to="/kurse/"
-                  text="Kurs-Curriculum ansehen"
+                  text="Kurse & Termine"
                 />
-                <button
-                  type="button"
-                  onClick={() => jumpToBookingForm(undefined, 'expose')}
-                  className="btn-secondary-tactile self-stretch sm:self-auto whitespace-nowrap bg-white/95"
-                >
-                  <span>Info-Paket anfordern</span>
-                  <ArrowRight className="w-4 h-4 text-[#2B4C6F]" />
-                </button>
-              </div>
-            </div>
 
-            {/* Rechte Spalte: Kompakte, rechtsbündige Termin-Übersicht etwas tiefer gesetzt & leicht größer */}
-            <div className="lg:col-span-6 relative flex lg:justify-end lg:mt-14 xl:mt-16 lg:-mr-6 xl:-mr-14 2xl:-mr-20">
-              {/* Mobile dezente weiße/blaue Form-Umrahmung hinter der Kurstermine-Karte */}
-              <div
-                className="lg:hidden -inset-2.5 absolute rounded-3xl overflow-hidden pointer-events-none"
-                aria-hidden="true"
-              >
-                <svg viewBox="0 0 600 400" preserveAspectRatio="none" className="w-full h-full">
-                  <path d="M 0,0 L 600,0 L 600,400 L 0,400 Z" fill="#EBF4FC" fillOpacity="0.7" />
-                  <path d="M 220,0 L 600,0 L 600,400 L 120,400 C 160,260 190,130 220,0 Z" fill="#13294B" fillOpacity="0.12" />
-                  <path d="M 195,0 L 222,0 C 192,135 162,265 125,400 L 98,400 C 138,265 170,135 195,0 Z" fill="#FFFFFF" fillOpacity="0.85" />
-                </svg>
-              </div>
-              <div className="relative w-full lg:max-w-[415px] bg-white/95 backdrop-blur-md rounded-2xl border border-slate-200/90 shadow-[0_20px_50px_-18px_rgba(19,41,75,0.16)] overflow-hidden">
-                <div>
-                  {HERO_UPCOMING_COURSES.map((item, idx) => (
-                    <Link
-                      key={item.id}
-                      to={`/kurse/#${item.id}`}
-                      className={`oa-hero-course group grid grid-cols-[72px_minmax(0,1fr)_16px] gap-3.5 items-center px-5 sm:px-6 py-3 transition-colors hover:bg-[#F7FAFC] text-[#13294B] ${
-                        idx === 0 ? 'border-l-[3px] border-l-[#2B4C6F] bg-[#F9FCFF]' : 'bg-white'
-                      } ${
-                        idx < HERO_UPCOMING_COURSES.length - 1 ? 'border-b border-slate-100' : ''
-                      }`}
-                    >
-                      <span className="flex flex-col">
-                        <span className="font-display text-[18px] sm:text-[19px] font-extrabold tracking-tight leading-none text-[#13294B]">
-                          {item.day}
-                        </span>
-                        <span className="text-[11px] mt-0.5 font-medium text-slate-500">
-                          {item.monthYear}
-                        </span>
-                      </span>
-
-                      <span className="flex flex-col min-w-0">
-                        <span className="text-[13.5px] sm:text-[14px] font-bold leading-snug text-[#13294B] truncate">
-                          {item.title}
-                        </span>
-                        <span className="text-[11.5px] text-slate-500">
-                          {item.meta}
-                        </span>
-                      </span>
-
-                      <ArrowRight className="oa-go w-4 h-4 flex-shrink-0 text-[#2B4C6F] transition-transform duration-200" />
-                    </Link>
-                  ))}
+                {/* Dezenter Infomaterial- & Akademie-Link direkt unter dem Haupt-CTA */}
+                <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[13.5px] pl-1">
+                  <button
+                    type="button"
+                    onClick={() => jumpToBookingForm(undefined, 'expose')}
+                    className="group inline-flex items-center gap-2 font-semibold text-[#E8F0FA] hover:text-airway-sun transition-colors"
+                  >
+                    <span>Infopaket &amp; Kursmappe anfordern</span>
+                    <ArrowRight className="w-3.5 h-3.5 text-airway-sun group-hover:translate-x-0.5 transition-transform" strokeWidth={2} />
+                  </button>
+                  <span className="text-white/25 hidden sm:inline" aria-hidden="true">|</span>
+                  <Link
+                    to="/akademie/"
+                    className="inline-flex items-center gap-1.5 text-[#9CC2E0] hover:text-white transition-colors"
+                  >
+                    <span>Über die Akademie &amp; Gründer</span>
+                    <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />
+                  </Link>
                 </div>
               </div>
             </div>
           </motion.div>
 
-          {/* Ruhige 4-Säulen-Faktenleiste unter dem Hero (wie Vorlage mit feinen Haarlinien) */}
-          <div className="mt-12 lg:mt-16 border-t border-[#13294B]/80 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 lg:divide-x divide-[#C8C3B9]/70">
+          {/* Ruhige 4-Säulen-Faktenleiste auf dem blauen Hero */}
+          <div className="mt-14 lg:mt-20 border-t border-white/20 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 lg:divide-x divide-white/15">
             {[
               ['Teilnahmezertifikat', 'Inkl. Kursverpflegung & Nachweis'],
               ['Internationale Referenten', 'Zahnmedizin, KFO, HNO & Atmung'],
-              ['Einzeln buchbar', 'Ab 3 Kursen 100 € Rabatt pro Kurs'],
+              ['Einzeln buchbar', 'Nach Ihrem Schwerpunkt wählen'],
               ['Geschützter Campus', 'Video-Replays & Praxisvorlagen'],
             ].map(([title, sub]) => (
               <div key={title} className="py-5 lg:py-6 lg:px-6 first:lg:pl-0 last:lg:pr-0">
-                <div className="font-display text-[16px] font-extrabold text-[#13294B]">
+                <div className="font-display text-[16px] font-extrabold text-white">
                   {title}
                 </div>
-                <div className="text-sm text-[#4F5F73] mt-1">
+                <div className="text-sm text-[#B9C7D8] mt-1">
                   {sub}
                 </div>
               </div>
@@ -319,10 +315,10 @@ export const HomePage: React.FC = () => {
           </div>
         </div>
 
-        {/* Weicher Übergang zum nächsten Abschnitt mit fließendem, animiertem Airflow */}
-        <div className="absolute inset-x-0 bottom-0 h-20 sm:h-24 pointer-events-none select-none z-10 overflow-hidden" aria-hidden="true">
+        {/* Nahtloser, sanfter Airflow-Übergang in den nächsten Abschnitt (#F2F6FA) */}
+        <div className="absolute inset-x-0 bottom-0 h-28 sm:h-36 pointer-events-none select-none z-10 overflow-hidden" aria-hidden="true">
           <svg
-            viewBox="0 0 1440 120"
+            viewBox="0 0 1440 160"
             preserveAspectRatio="none"
             className="w-full h-full"
             fill="none"
@@ -330,53 +326,55 @@ export const HomePage: React.FC = () => {
             <defs>
               <linearGradient id="heroTransitionAirflow1" x1="0%" y1="0%" x2="100%" y2="0%">
                 <stop offset="0%" stopColor="#64B2E4" stopOpacity="0" />
-                <stop offset="30%" stopColor="#3E92CA" stopOpacity="0.32" />
-                <stop offset="70%" stopColor="#64B2E4" stopOpacity="0.38" />
+                <stop offset="28%" stopColor="#64B2E4" stopOpacity="0.48" />
+                <stop offset="56%" stopColor="#FCDC34" stopOpacity="0.45" />
+                <stop offset="82%" stopColor="#8AC8EE" stopOpacity="0.42" />
                 <stop offset="100%" stopColor="#2B4C6F" stopOpacity="0" />
               </linearGradient>
               <linearGradient id="heroTransitionAirflow2" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor="#2B4C6F" stopOpacity="0" />
-                <stop offset="45%" stopColor="#64B2E4" stopOpacity="0.45" />
-                <stop offset="100%" stopColor="#3E92CA" stopOpacity="0" />
+                <stop offset="0%" stopColor="#8AC8EE" stopOpacity="0" />
+                <stop offset="42%" stopColor="#BAE6FD" stopOpacity="0.62" />
+                <stop offset="72%" stopColor="#FCDC34" stopOpacity="0.34" />
+                <stop offset="100%" stopColor="#64B2E4" stopOpacity="0" />
+              </linearGradient>
+              <linearGradient id="heroWaveMist" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stopColor="#8AC8EE" stopOpacity="0.14" />
+                <stop offset="100%" stopColor="#F2F6FA" stopOpacity="0" />
               </linearGradient>
             </defs>
-            {/* Organische Übergangsform in Section 2 (#F2F6FA) */}
+
+            {/* Zarter atmosphärischer Atem-Schleier direkt über der Kante */}
             <path
-              d="M 0,48 C 320,96 680,10 1040,56 C 1220,78 1340,70 1440,52 L 1440,120 L 0,120 Z"
+              d="M 0,68 C 340,136 740,14 1110,64 C 1270,86 1375,78 1440,58 L 1440,160 L 0,160 Z"
+              fill="url(#heroWaveMist)"
+            />
+
+            {/* Eine ruhige, durchgehende Hauptwelle exakt in #F2F6FA */}
+            <path
+              d="M 0,94 C 350,146 730,36 1095,80 C 1265,100 1375,92 1440,74 L 1440,161 L 0,161 Z"
               fill="#F2F6FA"
             />
+
+            {/* Feine, harmonische Airflow-Linien entlang der Kontur */}
             <path
-              d="M 0,68 C 340,22 720,104 1080,62 C 1245,42 1355,48 1440,66 L 1440,120 L 0,120 Z"
-              fill="#F2F6FA"
-              opacity="0.72"
-            />
-            {/* Animierte Airflow-Stromlinien entlang des Übergangs */}
-            <path
-              d="M -40,50 C 310,94 670,12 1035,55 C 1225,77 1350,69 1480,50"
+              d="M -40,86 C 320,142 715,28 1095,74 C 1270,95 1380,86 1480,66"
               stroke="url(#heroTransitionAirflow1)"
-              strokeWidth="1.5"
+              strokeWidth="1.6"
               strokeLinecap="round"
-              opacity="0.55"
             />
             <path
-              d="M -40,50 C 310,94 670,12 1035,55 C 1225,77 1350,69 1480,50"
+              d="M -40,86 C 320,142 715,28 1095,74 C 1270,95 1380,86 1480,66"
               stroke="url(#heroTransitionAirflow2)"
-              strokeWidth="2.2"
+              strokeWidth="2.1"
               strokeLinecap="round"
               className="hero-airway-pulse"
             />
             <path
-              d="M -40,70 C 330,24 715,102 1075,60 C 1245,41 1355,48 1480,66"
+              d="M -40,66 C 335,126 730,12 1115,58 C 1280,78 1385,72 1480,52"
               stroke="url(#heroTransitionAirflow1)"
-              strokeWidth="1.2"
+              strokeWidth="1.15"
               strokeLinecap="round"
-              opacity="0.4"
-            />
-            <path
-              d="M -40,70 C 330,24 715,102 1075,60 C 1245,41 1355,48 1480,66"
-              stroke="url(#heroTransitionAirflow2)"
-              strokeWidth="1.8"
-              strokeLinecap="round"
+              opacity="0.55"
               className="hero-airway-pulse-slow"
             />
           </svg>
@@ -384,9 +382,9 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* =================================================================== */}
-      {/* 2. VERANSTALTUNGSORTE & PRAXIS-EINBLICKE (MIT VERZIERTER TOPOGRAPHIE)*/}
+      {/* 2. EINBLICKE IN KURSE & PRAXISALLTAG (MIT VERZIERTER TOPOGRAPHIE)   */}
       {/* =================================================================== */}
-      <section className="relative bg-[#F2F6FA] pt-14 sm:pt-18 pb-20 sm:pb-24 overflow-hidden">
+      <section className="relative bg-[#F2F6FA] pt-8 sm:pt-12 pb-20 sm:pb-24 overflow-hidden">
         {/* Durchgängig verziertes Atemweg- & Topographie-Hintergrundnetz über die ganze Fläche */}
         <div
           className="absolute inset-0 pointer-events-none select-none z-0 overflow-hidden"
@@ -564,25 +562,32 @@ export const HomePage: React.FC = () => {
           </svg>
         </div>
 
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-12">
+        <motion.div
+          variants={fadeUp}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: '-80px' }}
+          className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-12"
+        >
           <div className="max-w-2xl">
-            <span className="editorial-eyebrow mb-3">
+            <span className="editorial-eyebrow mb-2">
               Einblicke &amp; Atmosphäre
             </span>
+            <span className="oa-accent-rule oa-accent-rule--ink mb-4" aria-hidden="true" />
             <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#181716] tracking-tight leading-[1.1]">
-              Veranstaltungsorte &amp; Praxis-Einblicke
+              Einblicke in Kurse &amp; Praxisalltag
             </h2>
             <p className="mt-3 text-base sm:text-lg text-slate-600 leading-relaxed">
-              Kollegialer Austausch, Hands-on Befunderhebung und Tagungsorte in München, Hamburg und Frankfurt am Main sowie unsere Standorte Hamburg und Dachau.
+              Kollegialer Austausch, Hands-on Befunderhebung und Eindrücke aus unseren Fortbildungen sowie den regionalen Open Airway Partnerpraxen.
             </p>
             <div className="mt-6">
-              <Link to="/standorte/" className="btn-secondary-tactile text-xs sm:text-sm py-3 px-5 inline-flex bg-white">
-                <span>Zu den Locations &amp; Standorten</span>
+              <Link to="/kurse/" className="btn-secondary-tactile text-xs sm:text-sm py-3 px-5 inline-flex bg-white">
+                <span>Alle Kurse &amp; Termine</span>
                 <ArrowRight className="w-4 h-4 text-[#2B4C6F]" />
               </Link>
             </div>
           </div>
-        </div>
+        </motion.div>
 
         {/* Nahtloser Marquee-Bilderstrom ohne Text-Überlagerungen auf den Fotos */}
         <div className="relative z-10 w-full overflow-hidden py-2">
@@ -600,12 +605,9 @@ export const HomePage: React.FC = () => {
                     loading="lazy"
                   />
                 </div>
-                <div className="p-5">
-                  <div className="font-display font-bold text-[#181716] text-base leading-snug">
+                <div className="px-5 py-4">
+                  <div className="font-display font-bold text-[#181716] text-[15px] leading-snug">
                     {item.title}
-                  </div>
-                  <div className="text-xs text-slate-600 mt-1 leading-relaxed">
-                    {item.sub}
                   </div>
                 </div>
               </div>
@@ -619,19 +621,25 @@ export const HomePage: React.FC = () => {
       {/* =================================================================== */}
       <div className="oa-concept-wrap">
         {/* ============ INTRO ============ */}
-        <section className="oa-sec oa-hero" style={{ padding: '140px 48px 0', color: '#ffffff' }}>
+        <section className="oa-sec oa-hero" style={{ padding: '128px 48px 0', color: '#ffffff' }}>
           <div style={{ maxWidth: '1160px', margin: '0 auto' }}>
             <div
               className="oa-split"
               style={{
                 display: 'grid',
-                gridTemplateColumns: 'minmax(0, 7fr) minmax(0, 4fr)',
-                gap: '80px',
-                alignItems: 'end',
-                paddingBottom: '88px',
+                gridTemplateColumns: 'minmax(0, 6.5fr) minmax(0, 5fr)',
+                gap: '56px',
+                alignItems: 'center',
+                paddingBottom: '76px',
               }}
             >
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '28px' }}>
+              <motion.div
+                initial="hidden"
+                whileInView="visible"
+                viewport={{ once: true, margin: '-80px' }}
+                variants={fadeUp}
+                style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}
+              >
                 <span
                   style={{
                     fontSize: '13px',
@@ -643,12 +651,13 @@ export const HomePage: React.FC = () => {
                 >
                   Das Airway-Konzept
                 </span>
+                <span className="oa-accent-rule" aria-hidden="true" />
                 <h2
                   className="oa-h1 font-display"
                   style={{
                     margin: 0,
-                    fontSize: '68px',
-                    lineHeight: 1.02,
+                    fontSize: '64px',
+                    lineHeight: 1.03,
                     fontWeight: 700,
                     letterSpacing: '-0.035em',
                     color: '#ffffff',
@@ -656,10 +665,29 @@ export const HomePage: React.FC = () => {
                 >
                   Zahnmedizin hört nicht an den Zahnreihen auf.
                 </h2>
-              </div>
-              <p style={{ margin: 0, fontSize: '18px', lineHeight: 1.65, color: '#c3d1e1' }}>
-                Kieferwachstum, Zungenposition, freie Atemwege und gesunder Schlaf gehören zusammen. Hier erfahren Sie in drei Schritten, warum das für Ihre Praxis entscheidend ist.
-              </p>
+                <p style={{ margin: 0, fontSize: '18px', lineHeight: 1.65, color: '#c3d1e1', maxWidth: '520px' }}>
+                  Kieferwachstum, Zungenposition, freie Atemwege und gesunder Schlaf gehören zusammen. Hier erfahren Sie in drei Schritten, warum das für Ihre Praxis entscheidend ist.
+                </p>
+              </motion.div>
+
+              <motion.div
+                initial={{ opacity: 0, y: 24, scale: 0.97 }}
+                whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                viewport={{ once: true, margin: '-80px' }}
+                transition={{ duration: 0.7, ease }}
+                className="group relative rounded-2xl overflow-hidden border border-white/15 bg-[#071526] shadow-[0_24px_60px_-15px_rgba(0,0,0,0.55)] transition-all duration-500 hover:border-[#FCDC34]/50 hover:-translate-y-1"
+              >
+                <img
+                  src={ASSETS.curriculumNasal}
+                  alt="Anatomische Darstellung von Nasenhaupthöhle, Gaumen, Zunge und Rachenraum"
+                  className="w-full h-auto block aspect-[794/540] object-cover transition-transform duration-700 ease-out group-hover:scale-[1.045]"
+                  loading="lazy"
+                />
+                <div
+                  className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 ring-1 ring-inset ring-[#FCDC34]/25 rounded-2xl"
+                  aria-hidden="true"
+                />
+              </motion.div>
             </div>
 
             <nav
@@ -777,7 +805,7 @@ export const HomePage: React.FC = () => {
         </section>
 
         {/* ============ 01 PROBLEM ============ */}
-        <section id="oa-problem" className="oa-sec oa-pat-r scroll-mt-24" style={{ padding: '128px 48px' }}>
+        <section id="oa-problem" className="oa-sec oa-pat-r scroll-mt-24 overflow-x-clip" style={{ padding: '128px 48px' }}>
           <div
             className="oa-split"
             style={{
@@ -789,7 +817,14 @@ export const HomePage: React.FC = () => {
               alignItems: 'start',
             }}
           >
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '28px' }}>
+            <motion.div
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, margin: '-80px' }}
+              variants={fadeUp}
+              className="lg:sticky lg:top-32"
+              style={{ display: 'flex', flexDirection: 'column', gap: '28px' }}
+            >
               <span
                 style={{
                   fontSize: '13px',
@@ -801,6 +836,7 @@ export const HomePage: React.FC = () => {
               >
                 Das Problem
               </span>
+              <span className="oa-accent-rule oa-accent-rule--ink" aria-hidden="true" />
               <h3
                 className="oa-h3 font-display"
                 style={{
@@ -817,9 +853,9 @@ export const HomePage: React.FC = () => {
               <p style={{ margin: 0, fontSize: '18px', lineHeight: 1.7, color: '#3e4f65' }}>
                 Behandelt wird meist, was man sieht: Engstand, Kreuzbiss, Okklusion. Die Ursache liegt häufig tiefer – in der Atmung. Wer sie nicht mitdenkt, korrigiert Zähne und übersieht den Menschen dahinter.
               </p>
-            </div>
+            </motion.div>
 
-            <div style={{ display: 'flex', flexDirection: 'column', paddingTop: '24px' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', paddingTop: '12px' }}>
               <span
                 style={{
                   fontSize: '13px',
@@ -839,15 +875,23 @@ export const HomePage: React.FC = () => {
                 ['Offener Mund, Mundatmung', 'Oft schon bei Kleinkindern deutlich sichtbar.'],
                 ['Schnarchen & unruhiger Schlaf', 'Bis hin zur obstruktiven Schlafapnoe.'],
                 ['Müdigkeit & wenig Konzentration', 'Folgen, die weit über den Mund hinausreichen.'],
-              ].map(([title, desc]) => (
-                <div
+              ].map(([title, desc], idx) => (
+                <motion.div
                   key={title}
+                  initial="hidden"
+                  whileInView="visible"
+                  viewport={{ once: true, margin: '-50px' }}
+                  transition={{ duration: 0.55, delay: idx * 0.06, ease }}
+                  variants={{
+                    hidden: { opacity: 0, y: 18 },
+                    visible: { opacity: 1, y: 0 },
+                  }}
                   className="oa-symptom-item cursor-default"
                   style={{
                     display: 'grid',
                     gridTemplateColumns: '48px minmax(0, 1fr)',
                     gap: '16px',
-                    padding: '28px 0',
+                    padding: '34px 0',
                     borderBottom: '1px solid #e2e6ec',
                   }}
                 >
@@ -873,7 +917,7 @@ export const HomePage: React.FC = () => {
                       {desc}
                     </span>
                   </div>
-                </div>
+                </motion.div>
               ))}
             </div>
           </div>
@@ -1117,273 +1161,119 @@ export const HomePage: React.FC = () => {
       </div>
 
       {/* =================================================================== */}
-      {/* 4. KURS- & STANDORT-ÜBERSICHT (BLAUER HINTERGRUND + FLOW-WELLEN)    */}
+      {/* 4. DIE NÄCHSTEN TERMINE (DEZENTES HINTERGRUND-DESIGN + GELB-AKZENTE)*/}
       {/* =================================================================== */}
-      <section
-        id="kurse"
-        className="relative scroll-mt-24 overflow-hidden text-white pt-28 sm:pt-36 pb-28 sm:pb-36"
-        style={{
-          background: 'linear-gradient(155deg, #163159 0%, #13294B 54%, #0E1F3B 100%)',
-        }}
-      >
-        {/* Oberer welliger Flow-Übergang von #FFFFFF (Lösung) ins Dunkelblau */}
-        <div
-          className="absolute inset-x-0 top-0 h-20 sm:h-28 pointer-events-none select-none z-10 overflow-hidden"
-          aria-hidden="true"
-        >
+      <section id="kurse" className="relative scroll-mt-24 bg-[#FBF9F5] py-24 sm:py-32 border-t border-slate-200/70 overflow-hidden">
+        {/* Dezentes Architektur- & Kalender-Wellen-Design im Hintergrund */}
+        <div className="absolute inset-0 pointer-events-none select-none z-0 overflow-hidden" aria-hidden="true">
           <svg
-            viewBox="0 0 1440 120"
-            preserveAspectRatio="none"
+            viewBox="0 0 1440 640"
+            preserveAspectRatio="xMidYMid slice"
             className="w-full h-full"
             fill="none"
+            xmlns="http://www.w3.org/2000/svg"
           >
             <defs>
-              <linearGradient id="coursesTopFlow1" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor="#64B2E4" stopOpacity="0" />
-                <stop offset="32%" stopColor="#64B2E4" stopOpacity="0.45" />
-                <stop offset="72%" stopColor="#9CC2E0" stopOpacity="0.38" />
-                <stop offset="100%" stopColor="#3E92CA" stopOpacity="0" />
-              </linearGradient>
-              <linearGradient id="coursesTopFlow2" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor="#3E92CA" stopOpacity="0" />
-                <stop offset="48%" stopColor="#64B2E4" stopOpacity="0.58" />
-                <stop offset="100%" stopColor="#9CC2E0" stopOpacity="0" />
+              <radialGradient id="sec4WarmGlow" cx="14%" cy="30%" r="42%">
+                <stop offset="0%" stopColor="#FFF8DB" stopOpacity="0.88" />
+                <stop offset="60%" stopColor="#FDF1BF" stopOpacity="0.22" />
+                <stop offset="100%" stopColor="#FBF9F5" stopOpacity="0" />
+              </radialGradient>
+              <linearGradient id="sec4FlowAccent" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="#E9C200" stopOpacity="0.06" />
+                <stop offset="40%" stopColor="#E9C200" stopOpacity="0.24" />
+                <stop offset="78%" stopColor="#3E92CA" stopOpacity="0.16" />
+                <stop offset="100%" stopColor="#2B4C6F" stopOpacity="0.04" />
               </linearGradient>
             </defs>
-            <path
-              d="M 0,0 L 1440,0 L 1440,56 C 1180,22 860,96 480,48 C 260,20 110,44 0,68 Z"
-              fill="#FFFFFF"
-            />
-            <path
-              d="M -40,70 C 115,44 265,20 485,48 C 865,96 1185,22 1480,58"
-              stroke="url(#coursesTopFlow1)"
-              strokeWidth="1.6"
-              strokeLinecap="round"
-              opacity="0.7"
-            />
-            <path
-              d="M -40,70 C 115,44 265,20 485,48 C 865,96 1185,22 1480,58"
-              stroke="url(#coursesTopFlow2)"
-              strokeWidth="2.4"
-              strokeLinecap="round"
-              className="hero-airway-pulse"
-            />
-            <path
-              d="M -40,86 C 150,58 310,36 530,66 C 895,112 1205,40 1480,74"
-              stroke="url(#coursesTopFlow1)"
-              strokeWidth="1.3"
-              strokeLinecap="round"
-              opacity="0.5"
-              className="hero-airway-pulse-slow"
-            />
+
+            <rect width="1440" height="640" fill="url(#sec4WarmGlow)" />
+
+            {/* Feine fließende Horizontlinien mit Gelb-Blau-Übergang */}
+            <path d="M -80,140 C 260,88 610,192 980,118 C 1180,78 1340,124 1520,98" stroke="url(#sec4FlowAccent)" strokeWidth="1.25" />
+            <path d="M -80,188 C 290,138 640,234 1005,164 C 1195,128 1345,170 1520,144" stroke="url(#sec4FlowAccent)" strokeWidth="1.05" strokeDasharray="5 7" opacity="0.8" />
+            <path d="M -80,500 C 310,442 660,552 1030,478 C 1220,440 1365,488 1520,462" stroke="url(#sec4FlowAccent)" strokeWidth="1.15" opacity="0.72" />
+
+            {/* Subtile Polar-Ringe unten links unter dem CTA */}
+            <g transform="translate(185, 515)">
+              <circle r="118" stroke="#E9C200" strokeWidth="0.9" strokeDasharray="4 7" opacity="0.22" />
+              <circle r="192" stroke="#2B4C6F" strokeWidth="0.75" opacity="0.09" />
+              <circle r="270" stroke="#E9C200" strokeWidth="0.75" strokeDasharray="2 7" opacity="0.14" />
+            </g>
+
+            {/* Feine Referenzkreuze */}
+            <g stroke="#2B4C6F" strokeWidth="1" opacity="0.14">
+              <path d="M 1340,84 v10 M 1335,89 h10" />
+              <path d="M 110,82 v10 M 105,87 h10" />
+            </g>
           </svg>
         </div>
 
-        <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-3xl mb-12">
-            <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-[#9CC2E0] border-l-2 border-[#64B2E4] pl-3.5 mb-3">
-              Fortbildungsangebot 2026 / 2027
-            </span>
-            <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight leading-[1.1]">
-              Welcher Kurs findet wo statt?
-            </h2>
-            <p className="mt-4 text-base sm:text-lg text-[#C3D1E1] leading-relaxed">
-              Alle aktuellen Kurse &amp; Module im Überblick — nach Veranstaltungsort gefiltert oder komplett einsehbar. Einzelkurs: <strong className="text-white">1.500 € zzgl. MwSt.</strong> · Ab 3 Kursen: <strong className="text-white">100 € Rabatt pro Kurs</strong> (Kurse 2–5: <strong className="text-white">5.600 €</strong>) · KFO Aligner Curriculum (4 Module): <strong className="text-white">5.000 € zzgl. MwSt.</strong>
-            </p>
-            <div className="mt-6">
-              <Link
-                to="/kurse/"
-                className="inline-flex items-center justify-center gap-2.5 px-5 py-3 rounded-xl bg-white hover:bg-[#EBF5FC] text-[#13294B] font-bold text-sm border border-white shadow-sm hover:-translate-y-0.5 transition-all"
-              >
-                <span>Vollständige Kursdetails</span>
-                <ArrowRight className="w-4 h-4 text-[#2B4C6F]" />
-              </Link>
-            </div>
-          </div>
-
-          {/* Kompakte Sortier- & Filter-Buttons */}
-          <div className="flex flex-wrap items-center gap-2 mb-6">
-            {(['all', 'Hamburg', 'München', 'Frankfurt am Main'] as const).map((cityKey) => {
-              const count =
-                cityKey === 'all'
-                  ? courses.length
-                  : courses.filter((c) => c.location.toLowerCase().includes(cityKey === 'Frankfurt am Main' ? 'frankfurt' : cityKey.toLowerCase())).length;
-              const isSelected = selectedCity === cityKey;
-              return (
-                <button
-                  key={cityKey}
-                  type="button"
-                  onClick={() => setSelectedCity(cityKey)}
-                  className={`px-4 py-2 rounded-xl text-xs font-bold transition-colors border ${
-                    isSelected
-                      ? 'bg-white text-[#13294B] border-white font-extrabold'
-                      : 'bg-white/10 text-white border-white/25 hover:bg-white/20 hover:border-white/45'
-                  }`}
+        <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
+          <motion.div
+            variants={fadeUp}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, margin: '-80px' }}
+            className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16"
+          >
+            <div className="lg:col-span-4 space-y-3">
+              <span className="editorial-eyebrow">Fortbildungen 2026 / 2027</span>
+              <span className="oa-accent-rule oa-accent-rule--ink" aria-hidden="true" />
+              <h2 className="pt-3 font-display text-3xl sm:text-4xl lg:text-[44px] font-bold text-[#181716] tracking-tight leading-[1.1]">
+                Die nächsten <span className="oa-marker">Termine</span>
+              </h2>
+              <p className="pt-3 text-base sm:text-lg text-slate-600 leading-relaxed max-w-sm">
+                Jede Fortbildung ist einzeln buchbar. Inhalte, Referenten und Anmeldung finden Sie gesammelt auf einer
+                Seite.
+              </p>
+              <div className="pt-6">
+                <Link
+                  to="/kurse/"
+                  className="group inline-flex items-center gap-2.5 rounded-xl bg-[#13253F] hover:bg-[#0B1A30] text-white font-bold text-[15px] px-6 py-3.5 shadow-subtle transition-colors duration-200"
                 >
-                  {cityKey === 'all' ? `Alle Standorte (${count})` : `${cityKey} (${count})`}
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Strukturierte Kurs- & Termin-Matrix auf Blau */}
-          <div className="border-y border-white/20">
-            <div className="hidden lg:grid lg:grid-cols-12 gap-6 py-3.5 px-2 text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#9CC2E0] border-b border-white/20">
-              <div className="lg:col-span-2">Modul &amp; Sprache</div>
-              <div className="lg:col-span-4">Kursthema &amp; Referenten</div>
-              <div className="lg:col-span-2">Termin</div>
-              <div className="lg:col-span-2">Stadt &amp; Location</div>
-              <div className="lg:col-span-2 text-right">Gebühr &amp; Buchung</div>
+                  <span>Alle Kurse &amp; Anmeldung</span>
+                  <ArrowRight className="w-4 h-4 text-airway-sun transition-transform duration-200 group-hover:translate-x-0.5" strokeWidth={2} />
+                </Link>
+              </div>
             </div>
 
-            <div className="divide-y divide-white/15">
-              {courses
-                .filter((course) => {
-                  if (selectedCity === 'all') return true;
-                  const target = selectedCity === 'Frankfurt am Main' ? 'frankfurt' : selectedCity.toLowerCase();
-                  return course.location.toLowerCase().includes(target);
-                })
-                .map((course) => (
-                  <article
-                    key={course.id}
-                    className="py-6 sm:py-7 px-2 hover:bg-white/[0.04] transition-colors grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-start lg:items-center"
-                  >
-                    {/* Spalte 1: Modul & Sprache */}
-                    <div className="lg:col-span-2 space-y-1.5">
-                      <span className="inline-block text-xs font-extrabold uppercase tracking-[0.14em] text-[#9CC2E0] bg-white/10 px-2.5 py-1 rounded-md border border-[#64B2E4]/35">
-                        {course.moduleNumber}
+            <ul className="lg:col-span-8 border-t-2 border-[#13253F] bg-white/65 backdrop-blur-[2px] rounded-b-2xl">
+              {upcomingCourses.map((course) => {
+                const { main, extra } = formatCourseDates(course.dates);
+                const badgeText = course.id.includes('kfo') ? 'KFO Aligner' : course.moduleNumber;
+                return (
+                  <li key={course.id} className="border-b border-slate-200/90 last:border-b-0">
+                    <Link
+                      to={`/kurse/#${course.id}`}
+                      className="oa-hero-course group grid grid-cols-1 sm:grid-cols-[215px_minmax(0,1fr)_20px] gap-2 sm:gap-6 items-baseline py-6 sm:py-7 px-3 sm:px-5 transition-all hover:bg-white hover:shadow-[inset_3px_0_0_#FCDC34]"
+                    >
+                      <span className="space-y-1.5">
+                        <span className="inline-block text-[10px] font-extrabold uppercase tracking-[0.14em] px-2.5 py-0.5 rounded-md bg-airway-sunSoft text-airway-sunInk border border-airway-sun/60">
+                          {badgeText}
+                        </span>
+                        <span className="block font-display text-base sm:text-[17px] font-bold text-[#13253F]">{main}</span>
+                        {extra && <span className="block text-xs text-slate-500">{extra}</span>}
                       </span>
-                      <div className="text-xs text-[#B9C7D8] font-medium pt-0.5">
-                        Kurssprache: {course.language}
-                      </div>
-                    </div>
-
-                    {/* Spalte 2: Titel & Referenten */}
-                    <div className="lg:col-span-4 space-y-1.5">
-                      <h3 className="font-display text-lg sm:text-xl font-extrabold text-white leading-snug">
-                        {course.title}
-                      </h3>
-                      <div className="text-xs sm:text-sm text-[#B9C7D8]">
-                        Referenten: <strong className="text-white">{course.speakers.join(', ')}</strong>
-                      </div>
-                    </div>
-
-                    {/* Spalte 3: Termin */}
-                    <div className="lg:col-span-2 text-xs sm:text-sm text-[#C3D1E1] space-y-0.5">
-                      <div className="flex items-start gap-2">
-                        <Calendar className="w-4 h-4 text-[#64B2E4] mt-0.5 flex-shrink-0 lg:hidden" />
-                        <div>
-                          <div className="font-bold text-white leading-snug">{course.dates}</div>
-                          <div className="text-xs text-[#B9C7D8] mt-0.5">{course.schedule}</div>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Spalte 4: Veranstaltungsort (hervorgehoben) */}
-                    <div className="lg:col-span-2 space-y-0.5">
-                      <div className="inline-flex items-center gap-1.5 text-sm font-extrabold text-[#9CC2E0]">
-                        <MapPin className="w-3.5 h-3.5 text-[#64B2E4] flex-shrink-0" />
-                        <span>{course.location}</span>
-                      </div>
-                      <div className="text-xs text-[#C3D1E1] leading-snug">
-                        {course.venueName}
-                      </div>
-                    </div>
-
-                    {/* Spalte 5: Preis & Aktionen */}
-                    <div className="lg:col-span-2 flex flex-row lg:flex-col items-center lg:items-end justify-between gap-2.5 pt-2 lg:pt-0">
-                      <div className="lg:text-right">
-                        <div className="font-display text-base font-extrabold text-white">
-                          {course.priceLabel}
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-3">
-                        <Link
-                          to={`/kurse/#${course.id}`}
-                          className="text-xs font-bold text-[#9CC2E0] hover:text-white hover:underline"
-                        >
-                          Details
-                        </Link>
-                        <a
-                          href={course.pdfUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-xs font-semibold text-[#C3D1E1] hover:text-white inline-flex items-center gap-1"
-                        >
-                          <Download className="w-3 h-3" />
-                          <span>PDF</span>
-                        </a>
-                        <button
-                          type="button"
-                          onClick={() => jumpToBookingForm(course.id, 'booking')}
-                          className="px-3.5 py-2 rounded-lg bg-white hover:bg-[#EBF5FC] text-[#13294B] text-xs font-extrabold transition-colors whitespace-nowrap"
-                        >
-                          Kurs wählen
-                        </button>
-                      </div>
-                    </div>
-                  </article>
-                ))}
-            </div>
-          </div>
-        </div>
-
-        {/* Unterer welliger Flow-Übergang in Section 5 (#F2F6FA) */}
-        <div
-          className="absolute inset-x-0 bottom-0 h-20 sm:h-28 pointer-events-none select-none z-10 overflow-hidden"
-          aria-hidden="true"
-        >
-          <svg
-            viewBox="0 0 1440 120"
-            preserveAspectRatio="none"
-            className="w-full h-full"
-            fill="none"
-          >
-            <defs>
-              <linearGradient id="coursesBotFlow1" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor="#64B2E4" stopOpacity="0" />
-                <stop offset="30%" stopColor="#64B2E4" stopOpacity="0.44" />
-                <stop offset="72%" stopColor="#9CC2E0" stopOpacity="0.38" />
-                <stop offset="100%" stopColor="#3E92CA" stopOpacity="0" />
-              </linearGradient>
-              <linearGradient id="coursesBotFlow2" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor="#3E92CA" stopOpacity="0" />
-                <stop offset="45%" stopColor="#64B2E4" stopOpacity="0.58" />
-                <stop offset="100%" stopColor="#9CC2E0" stopOpacity="0" />
-              </linearGradient>
-            </defs>
-            <path
-              d="M 0,48 C 320,96 680,10 1040,56 C 1220,78 1340,70 1440,52 L 1440,120 L 0,120 Z"
-              fill="#F2F6FA"
-            />
-            <path
-              d="M 0,68 C 340,22 720,104 1080,62 C 1245,42 1355,48 1440,66 L 1440,120 L 0,120 Z"
-              fill="#F2F6FA"
-              opacity="0.72"
-            />
-            <path
-              d="M -40,50 C 310,94 670,12 1035,55 C 1225,77 1350,69 1480,50"
-              stroke="url(#coursesBotFlow1)"
-              strokeWidth="1.6"
-              strokeLinecap="round"
-              opacity="0.65"
-            />
-            <path
-              d="M -40,50 C 310,94 670,12 1035,55 C 1225,77 1350,69 1480,50"
-              stroke="url(#coursesBotFlow2)"
-              strokeWidth="2.4"
-              strokeLinecap="round"
-              className="hero-airway-pulse"
-            />
-            <path
-              d="M -40,70 C 330,24 715,102 1075,60 C 1245,41 1355,48 1480,66"
-              stroke="url(#coursesBotFlow1)"
-              strokeWidth="1.3"
-              strokeLinecap="round"
-              opacity="0.48"
-              className="hero-airway-pulse-slow"
-            />
-          </svg>
+                      <span className="min-w-0">
+                        <span className="block font-display text-[17px] sm:text-lg font-medium text-[#181716] leading-snug group-hover:text-[#13253F]">
+                          {course.title}
+                        </span>
+                        <span className="block text-sm text-slate-500 mt-1.5">
+                          {course.location}
+                          {course.venueName && course.venueName !== course.location ? ` · ${course.venueName}` : ''}
+                        </span>
+                      </span>
+                      <ArrowRight
+                        className="oa-go hidden sm:block w-4 h-4 text-[#2B4C6F] group-hover:text-[#13253F] self-center transition-transform duration-200"
+                        strokeWidth={1.75}
+                      />
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </motion.div>
         </div>
       </section>
 
@@ -1727,43 +1617,135 @@ export const HomePage: React.FC = () => {
         </div>
 
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-2xl mb-14 sm:mb-16">
+          <div className="mb-12 sm:mb-14 max-w-2xl">
             <span className="editorial-eyebrow mb-3">
-              Praxiseindrücke &amp; Video-Slots
+              Praxiseindrücke &amp; Video-Slots · Alle 5 Kurse
             </span>
+            <span className="oa-accent-rule oa-accent-rule--ink mb-4" aria-hidden="true" />
             <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#181716] tracking-tight leading-[1.1]">
               Stimmen &amp; Erfahrungen aus den Kursen
             </h2>
             <p className="mt-4 text-base sm:text-lg text-slate-600 leading-relaxed">
-              Strukturierter Bereich für dokumentierte Video-Interviews und Rückmeldungen teilnehmender Zahnärztinnen, Zahnärzte und Kieferorthopäden — authentisch und ohne erfundene Rezensionen.
+              Für jeden Kurs (Kurse 2–5 sowie KFO Aligner Curriculum) steht ein eigener Hochkant-Vorschau-Slot bereit — vorbereitet für dokumentierte Video-Interviews und Teilnehmerstimmen.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-7">
+          {/* Desktop: Durchgängige horizontale Spur über alle 5 Hochkant-Video-Slots + Pfeile außen */}
+          <div className="hidden lg:block relative">
+            <button
+              type="button"
+              onClick={() => setTestimonialOffset((o) => Math.max(0, o - 1))}
+              disabled={testimonialOffset === 0}
+              aria-label="Vorherige Kurs-Stimme anzeigen"
+              className="absolute -left-5 xl:-left-7 top-[44%] -translate-y-1/2 z-20 w-12 h-12 rounded-full bg-white border border-slate-200 text-[#13253F] hover:border-airway-sunDeep hover:bg-airway-sunSoft disabled:opacity-35 disabled:pointer-events-none flex items-center justify-center transition-all shadow-[0_12px_30px_-8px_rgba(11,22,40,0.28)]"
+            >
+              <ChevronLeft className="w-5 h-5" strokeWidth={2.2} />
+            </button>
+
+            <button
+              type="button"
+              onClick={() =>
+                setTestimonialOffset((o) =>
+                  Math.min(Math.max(0, DOCTOR_TESTIMONIALS.length - 3), o + 1)
+                )
+              }
+              disabled={testimonialOffset >= Math.max(0, DOCTOR_TESTIMONIALS.length - 3)}
+              aria-label="Nächste Kurs-Stimme anzeigen"
+              className="absolute -right-5 xl:-right-7 top-[44%] -translate-y-1/2 z-20 w-12 h-12 rounded-full bg-[#13253F] hover:bg-[#1C334D] border border-white/15 text-white disabled:opacity-35 disabled:pointer-events-none flex items-center justify-center transition-all shadow-[0_12px_30px_-8px_rgba(11,22,40,0.45)]"
+            >
+              <ChevronRight className="w-5 h-5 text-airway-sun" strokeWidth={2.2} />
+            </button>
+
+            <div className="overflow-hidden -mx-3.5 py-2">
+              <motion.div
+                className="flex"
+                style={{
+                  width: `${(DOCTOR_TESTIMONIALS.length / 3) * 100}%`,
+                  willChange: 'transform',
+                }}
+                animate={{
+                  x: `-${testimonialOffset * (100 / DOCTOR_TESTIMONIALS.length)}%`,
+                }}
+                transition={{ duration: 0.55, ease }}
+              >
+                {DOCTOR_TESTIMONIALS.map((t) => (
+                  <div
+                    key={t.id}
+                    style={{ width: `${100 / DOCTOR_TESTIMONIALS.length}%` }}
+                    className="px-3.5 flex-shrink-0 flex"
+                  >
+                    <div className="oa-hover-card w-full bg-white/95 backdrop-blur-[2px] rounded-3xl border border-slate-200/90 border-b-[4px] border-b-slate-200 shadow-subtle flex flex-col justify-between overflow-hidden">
+                      <div>
+                        {t.isVideo && t.videoPreviewImg && (
+                          <div className="bg-slate-100 border-b border-slate-200/80">
+                            <div className="aspect-[4/5] w-full overflow-hidden">
+                              <img
+                                src={t.videoPreviewImg}
+                                alt={t.courseAttended}
+                                className="oa-hover-img w-full h-full object-cover object-top"
+                              />
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => setActiveVideo(t)}
+                              className="w-full px-5 py-3 bg-[#EBF5FC] hover:bg-airway-sunSoft text-[#13294B] text-xs font-extrabold flex items-center justify-between transition-colors"
+                            >
+                              <span className="inline-flex items-center gap-2">
+                                <Play className="w-3.5 h-3.5 fill-current text-[#2B4C6F]" />
+                                <span>Vorschau ansehen ({t.videoDuration})</span>
+                              </span>
+                              <ArrowRight className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        )}
+
+                        <div className="p-6">
+                          <div className="text-xs font-bold uppercase tracking-wider text-[#2B4C6F] mb-2.5">
+                            {t.courseAttended}
+                          </div>
+                          <p className="text-sm text-slate-700 leading-relaxed">
+                            {t.quote}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="px-6 py-4 border-t border-slate-100 bg-[#FBF9F5]/60">
+                        <div className="font-display font-extrabold text-sm text-[#181716]">{t.name}</div>
+                        <div className="text-xs text-slate-500 mt-0.5">
+                          {t.specialty} · {t.city}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </motion.div>
+            </div>
+          </div>
+
+          {/* Mobile & Tablet: horizontal wischbar über alle 5 Hochkant-Kurse */}
+          <div className="flex lg:hidden gap-5 overflow-x-auto pb-4 snap-x">
             {DOCTOR_TESTIMONIALS.map((t) => (
               <div
                 key={t.id}
-                className="oa-hover-card bg-white/95 backdrop-blur-[2px] rounded-3xl border border-slate-200/90 border-b-[4px] border-b-slate-200 shadow-subtle flex flex-col justify-between overflow-hidden"
+                className="w-[78vw] sm:w-[330px] flex-shrink-0 snap-start bg-white rounded-3xl border border-slate-200/90 border-b-[4px] border-b-slate-200 shadow-subtle flex flex-col justify-between overflow-hidden"
               >
                 <div>
                   {t.isVideo && t.videoPreviewImg && (
                     <div className="bg-slate-100 border-b border-slate-200/80">
-                      <div className="aspect-video w-full overflow-hidden">
+                      <div className="aspect-[4/5] w-full overflow-hidden">
                         <img
                           src={t.videoPreviewImg}
-                          alt={t.name}
-                          className="oa-hover-img w-full h-full object-cover"
-                          loading="lazy"
+                          alt={t.courseAttended}
+                          className="w-full h-full object-cover object-top"
                         />
                       </div>
-                      {/* Sauberer Play-Steg unterhalb des Fotos statt Überlagerung auf dem Gesicht */}
                       <button
                         type="button"
                         onClick={() => setActiveVideo(t)}
-                        className="w-full px-5 py-3 bg-[#EBF5FC] hover:bg-[#dceefa] text-[#2B4C6F] text-xs font-extrabold flex items-center justify-between transition-colors"
+                        className="w-full px-5 py-3 bg-[#EBF5FC] text-[#13294B] text-xs font-extrabold flex items-center justify-between"
                       >
                         <span className="inline-flex items-center gap-2">
-                          <Play className="w-3.5 h-3.5 fill-current" />
+                          <Play className="w-3.5 h-3.5 fill-current text-[#2B4C6F]" />
                           <span>Vorschau ansehen ({t.videoDuration})</span>
                         </span>
                         <ArrowRight className="w-3.5 h-3.5" />
@@ -1771,17 +1753,15 @@ export const HomePage: React.FC = () => {
                     </div>
                   )}
 
-                  <div className="p-7">
-                    <div className="text-xs font-bold uppercase tracking-wider text-[#3E92CA] mb-3">
+                  <div className="p-6">
+                    <div className="text-xs font-bold uppercase tracking-wider text-[#2B4C6F] mb-2.5">
                       {t.courseAttended}
                     </div>
-                    <p className="text-sm sm:text-[15px] text-slate-700 leading-relaxed">
-                      {t.quote}
-                    </p>
+                    <p className="text-sm text-slate-700 leading-relaxed">{t.quote}</p>
                   </div>
                 </div>
 
-                <div className="px-7 py-5 border-t border-slate-100 bg-[#FBF9F5]/60">
+                <div className="px-6 py-4 border-t border-slate-100 bg-[#FBF9F5]/60">
                   <div className="font-display font-extrabold text-sm text-[#181716]">{t.name}</div>
                   <div className="text-xs text-slate-500 mt-0.5">
                     {t.specialty} · {t.city}
@@ -1958,29 +1938,42 @@ export const HomePage: React.FC = () => {
         </div>
 
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-3xl mb-14">
-            <span className="editorial-eyebrow mb-3">
+          <motion.div
+            variants={fadeUp}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, margin: '-80px' }}
+            className="max-w-3xl mb-14"
+          >
+            <span className="editorial-eyebrow mb-2">
               Interdisziplinäres Dozententeam
             </span>
+            <span className="oa-accent-rule oa-accent-rule--ink mb-4" aria-hidden="true" />
             <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#181716] tracking-tight leading-[1.1]">
-              Referenten &amp; Geschäftsführung
+              Referenten &amp; Dozenten
             </h2>
             <p className="mt-4 text-base sm:text-lg text-slate-600 leading-relaxed">
               Spezialisten aus Kieferorthopädie, HNO-Heilkunde, Zahnheilkunde, Schlafmedizin und Atemphysiologie.
             </p>
             <div className="mt-6">
-              <Link to="/ueber-uns/" className="btn-secondary-tactile text-sm py-3 px-5 inline-flex bg-white/95">
-                <span>Geschäftsführung &amp; Referenten ansehen</span>
+              <Link to="/dozenten/" className="btn-secondary-tactile text-sm py-3 px-5 inline-flex bg-white/95">
+                <span>Alle Dozenten ansehen</span>
                 <ArrowRight className="w-4 h-4 text-[#2B4C6F]" />
               </Link>
             </div>
-          </div>
+          </motion.div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {speakers.map((sp) => (
+          <motion.div
+            variants={fadeUp}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, margin: '-80px' }}
+            className="flex flex-wrap justify-center gap-5"
+          >
+            {visibleSpeakers.map((sp) => (
               <div
                 key={sp.id}
-                className="oa-hover-card bg-[#FBF9F5]/94 backdrop-blur-[2px] rounded-2xl p-5 border border-slate-200/90 hover:bg-white transition-all flex items-center gap-4 shadow-[0_8px_24px_-16px_rgba(19,41,75,0.12)]"
+                className="oa-hover-card w-full sm:w-[calc(50%-0.625rem)] lg:w-[calc(25%-0.95rem)] bg-[#FBF9F5]/94 backdrop-blur-[2px] rounded-2xl p-5 border border-slate-200/90 hover:bg-white transition-all flex items-center gap-4 shadow-[0_8px_24px_-16px_rgba(19,41,75,0.12)]"
               >
                 <div className="w-16 h-16 rounded-2xl overflow-hidden border border-slate-200 bg-white flex-shrink-0">
                   <img
@@ -1995,27 +1988,34 @@ export const HomePage: React.FC = () => {
                     {sp.name}
                   </h3>
                   <div className="text-xs font-semibold text-slate-600 mt-0.5 leading-snug">
-                    {sp.role}
+                    {displayRole(sp)}
                   </div>
                   <div className="text-xs font-bold text-[#2B4C6F] mt-1 leading-snug">
-                    {sp.specialty}
+                    {displaySpecialty(sp)}
                   </div>
                 </div>
               </div>
             ))}
-          </div>
+          </motion.div>
+          <p className="mt-10 text-xs sm:text-sm text-slate-500">Dr. Matthias Müller und Kathrin Falk · Open Airway GmbH</p>
         </div>
       </section>
 
       {/* =================================================================== */}
-      {/* 7. DISKRETER KASTEN: FÜR PATIENTEN                                  */}
+      {/* 7. EINSTIEG FÜR PATIENTEN & ELTERN (AKZENTFLÄCHE GELB)              */}
       {/* =================================================================== */}
       <section className="pt-8 pb-6 bg-white border-t border-slate-200/60">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="rounded-2xl bg-[#F7FAFC] border border-slate-200/90 p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5">
-            <div className="space-y-1">
-              <div className="text-xs font-bold uppercase tracking-widest text-[#2B4C6F]">
-                Patienten-Information &amp; Standorte
+        <motion.div
+          variants={fadeUp}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: '-60px' }}
+          className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
+        >
+          <div className="rounded-2xl bg-airway-sunSoft border border-airway-sun/60 p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5">
+            <div className="space-y-1.5">
+              <div className="text-xs font-bold uppercase tracking-widest text-airway-sunInk">
+                Info für Patienten &amp; Eltern
               </div>
               <p className="text-base sm:text-lg font-bold text-[#181716]">
                 Sie sind Patient oder Elternteil und informieren sich über Atmung, Schlaf, Schnarchen oder Mundatmung?
@@ -2023,13 +2023,13 @@ export const HomePage: React.FC = () => {
             </div>
             <Link
               to="/patienten/"
-              className="btn-secondary-tactile text-sm py-3 px-5 whitespace-nowrap flex-shrink-0"
+              className="btn-primary-tactile text-sm py-3 px-5 whitespace-nowrap flex-shrink-0"
             >
-              <span>Hier informieren</span>
-              <ArrowRight className="w-4 h-4 text-[#2B4C6F]" />
+              <span>Zur Patienteninformation</span>
+              <ArrowRight className="w-4 h-4 text-airway-sun" />
             </Link>
           </div>
-        </div>
+        </motion.div>
       </section>
 
       {/* =================================================================== */}

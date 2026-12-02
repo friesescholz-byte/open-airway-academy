@@ -1,404 +1,512 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import {
-  MapPin,
-  Mail,
-  Menu,
-  X,
-  ChevronDown,
-  Lock,
-  ArrowRight,
-  Stethoscope,
-  Users,
-} from 'lucide-react';
-import { ASSETS, COMPANY_INFO } from '../../constants/assets';
+import { ArrowRight, ChevronDown, Lock, Menu, X } from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { ASSETS } from '../../constants/assets';
 import { useAcademy } from '../../context/AcademyContext';
+import { useAudience } from '../../context/AudienceContext';
+
+const ease = [0.22, 1, 0.36, 1] as const;
+
+type MenuKey = 'kurse' | 'standorte' | null;
+
+/** Kapitel der Patientenseite (Anker in PatientsPage.tsx) */
+const PATIENT_CHAPTERS = [
+  { id: 'ursachen', label: 'Ursachen', long: 'Ursachen & Symptome' },
+  { id: 'babys', label: 'Babys', long: 'Babys (0–3 Jahre)' },
+  { id: 'kinder', label: 'Kinder', long: 'Kinder & Jugendliche' },
+  { id: 'erwachsene', label: 'Erwachsene', long: 'Erwachsene: Schlaf & Kiefer' },
+  { id: 'befit', label: 'Ernährung', long: 'Ernährung: Be Fit' },
+  { id: 'faq', label: 'Häufige Fragen', long: 'Häufige Fragen' },
+];
+
+const STANDORT_LINKS = [
+  { to: '/standorte/', label: 'Übersicht', sub: 'Alle Open Airway Standorte' },
+  { to: '/standorte/dachau/', label: 'Open Airway Dachau', sub: 'Interdisziplinäres Netzwerk bei München' },
+  { to: '/standorte/hamburg/', label: 'Open Airway Hamburg', sub: 'Interdisziplinäres Netzwerk in Hamburg' },
+];
+
+const isActivePath = (pathname: string, prefixes: string[]) =>
+  prefixes.some((p) => pathname === p || pathname.startsWith(`${p}/`) || pathname.startsWith(p));
+
+const ActiveBar: React.FC<{ show: boolean }> = ({ show }) =>
+  show ? <span className="absolute left-0 right-0 -bottom-[3px] h-[2px] rounded-full bg-[#2B4C6F]" /> : null;
 
 export const Navbar: React.FC = () => {
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const [coursesMenuOpen, setCoursesMenuOpen] = useState(false);
-  const [patientsMenuOpen, setPatientsMenuOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
   const { courses } = useAcademy();
-  const dropdownTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const patientsTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const { audience, setAudience } = useAudience();
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [openMenu, setOpenMenu] = useState<MenuKey>(null);
+  const [scrolled, setScrolled] = useState(false);
+  const [activeChapter, setActiveChapter] = useState<string | null>(null);
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const navRef = useRef<HTMLElement | null>(null);
 
+  const isPatientMode = audience === 'patienten';
+  const onPatientPage = location.pathname.startsWith('/patienten');
+  const homePath = isPatientMode ? '/patienten/' : '/';
+
+  /* Scroll-Zustand für feine Trennlinie */
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 20);
-    window.addEventListener('scroll', onScroll);
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  /* Bei Routenwechsel alles schließen & Hash-Anker ansteuern */
   useEffect(() => {
     setMobileOpen(false);
-    setCoursesMenuOpen(false);
-    setPatientsMenuOpen(false);
+    setOpenMenu(null);
     if (location.hash) {
       const id = location.hash.replace('#', '');
       setTimeout(() => {
         document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
       }, 80);
     }
-  }, [location]);
+  }, [location.pathname, location.hash]);
 
-  const handleEnter = () => {
-    if (dropdownTimerRef.current) clearTimeout(dropdownTimerRef.current);
-    setPatientsMenuOpen(false);
-    setCoursesMenuOpen(true);
+  /* Escape & Klick außerhalb schließen Dropdowns */
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setOpenMenu(null);
+        setMobileOpen(false);
+      }
+    };
+    const onClick = (e: MouseEvent) => {
+      if (navRef.current && !navRef.current.contains(e.target as Node)) setOpenMenu(null);
+    };
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('mousedown', onClick);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('mousedown', onClick);
+    };
+  }, []);
+
+  /* Mobile-Drawer: Body-Scroll sperren */
+  useEffect(() => {
+    document.body.style.overflow = mobileOpen ? 'hidden' : '';
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [mobileOpen]);
+
+  /* Scrollspy für Patienten-Kapitel */
+  useEffect(() => {
+    if (!onPatientPage) {
+      setActiveChapter(null);
+      return;
+    }
+    const sections = PATIENT_CHAPTERS.map((c) => document.getElementById(c.id)).filter(
+      (el): el is HTMLElement => Boolean(el)
+    );
+    if (sections.length === 0) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (visible[0]) setActiveChapter(visible[0].target.id);
+      },
+      { rootMargin: '-35% 0px -55% 0px', threshold: 0 }
+    );
+    sections.forEach((s) => observer.observe(s));
+    return () => observer.disconnect();
+  }, [onPatientPage, location.pathname]);
+
+  const openWithHover = (key: MenuKey) => {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+    setOpenMenu(key);
+  };
+  const closeWithDelay = () => {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+    closeTimer.current = setTimeout(() => setOpenMenu(null), 160);
   };
 
-  const handleLeave = () => {
-    dropdownTimerRef.current = setTimeout(() => setCoursesMenuOpen(false), 180);
+  const scrollToChapter = (id: string) => {
+    setMobileOpen(false);
+    if (onPatientPage) {
+      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+    }
   };
 
-  const handlePatientsEnter = () => {
-    if (patientsTimerRef.current) clearTimeout(patientsTimerRef.current);
-    setCoursesMenuOpen(false);
-    setPatientsMenuOpen(true);
-  };
+  const navLinkClass = (active: boolean) =>
+    `relative py-2 text-[15px] font-medium transition-colors duration-200 ${
+      active ? 'text-[#13253F]' : 'text-slate-600 hover:text-[#13253F]'
+    }`;
 
-  const handlePatientsLeave = () => {
-    patientsTimerRef.current = setTimeout(() => setPatientsMenuOpen(false), 180);
-  };
-
-  const patientChapters = [
-    { id: 'ursachen', label: 'Ursachen & Symptome', sub: 'Nasen- vs. Mundatmung verstehen' },
-    { id: 'babys', label: 'Babys (0–3 Jahre)', sub: 'Stillen, Zungenband & Schnuller' },
-    { id: 'kinder', label: 'Kinder & Jugendliche', sub: 'Wachstumsfenster 3–16 Jahre' },
-    { id: 'erwachsene', label: 'Erwachsene: Schlaf & Kiefer', sub: 'Schnarchen, Schlafapnoe & Kauorgan' },
-    { id: 'befit', label: 'Ernährung: Be Fit', sub: 'Stoffwechsel & freie Atemwege' },
-    { id: 'praxisfinder', label: 'Praxisfinder & Standorte', sub: '31 Praxen nach PLZ & Ort suchen' },
-  ];
-
-  const isPatientPage = location.pathname.startsWith('/patienten');
+  const singleCourses = courses.filter((c) => !c.id.includes('kfo'));
+  const alignerCourses = courses.filter((c) => c.id.includes('kfo'));
 
   return (
-    <header className="sticky top-0 z-50 w-full">
-      {/* Top Academic & Utility Bar */}
-      <div className="bg-[#1C334D] text-slate-200 text-xs py-2 px-4 sm:px-6 lg:px-8 border-b border-white/10">
-        <div className="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-2">
-          <div className="flex items-center gap-4 sm:gap-6 flex-wrap">
-            <span className="inline-flex items-center gap-1.5 text-slate-200">
-              <MapPin className="w-3.5 h-3.5 text-[#64B2E4]" />
-              <span>München · Hamburg · Frankfurt · Zertifiziertes Praxis-Netzwerk</span>
-            </span>
-          </div>
-          <div className="flex items-center gap-4">
-            <Link
-              to={isPatientPage ? '/' : '/patienten/'}
-              className="inline-flex items-center gap-1.5 font-semibold text-[#64B2E4] hover:text-white transition-colors"
-            >
-              {isPatientPage ? (
-                <>
-                  <Stethoscope className="w-3.5 h-3.5" />
-                  <span>Für Zahnärzte &amp; KFOs</span>
-                </>
-              ) : (
-                <>
-                  <Users className="w-3.5 h-3.5" />
-                  <span>Für Patienten &amp; Eltern</span>
-                </>
-              )}
-            </Link>
-            <span className="text-white/20 hidden sm:inline">|</span>
-            <a
-              href={`mailto:${COMPANY_INFO.email}`}
-              className="hidden sm:inline-flex items-center gap-1.5 text-slate-300 hover:text-white transition-colors"
-            >
-              <Mail className="w-3.5 h-3.5" />
-              <span>{COMPANY_INFO.email}</span>
-            </a>
-          </div>
+    <header ref={navRef} className="sticky top-0 z-50 w-full">
+      {/* ------------------------------------------------------------------ */}
+      {/* Obere Leiste: Zielgruppen-Schalter + Campus-Login                    */}
+      {/* ------------------------------------------------------------------ */}
+      <div className="bg-[#13253F] text-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-stretch justify-between gap-4 h-10">
+          <nav aria-label="Zielgruppe wählen" className="flex items-stretch w-full sm:w-auto">
+            {(
+              [
+                {
+                  key: 'fachpublikum' as const,
+                  to: '/',
+                  label: 'Info für Zahnärzte & Kieferorthopäden',
+                  short: 'Zahnärzte & KFO',
+                },
+                {
+                  key: 'patienten' as const,
+                  to: '/patienten/',
+                  label: 'Info für Patienten & Eltern',
+                  short: 'Patienten & Eltern',
+                },
+              ]
+            ).map((seg, idx) => {
+              const active = audience === seg.key;
+              return (
+                <React.Fragment key={seg.key}>
+                  {idx === 1 && (
+                    <span aria-hidden="true" className="self-center h-3.5 w-px bg-white/20 mx-3 sm:mx-5" />
+                  )}
+                  <Link
+                    to={seg.to}
+                    onClick={() => setAudience(seg.key)}
+                    aria-current={active ? 'true' : undefined}
+                    className={`relative flex flex-1 sm:flex-none items-center justify-center sm:justify-start text-[12.5px] sm:text-[13px] tracking-[0.01em] transition-colors duration-200 ${
+                      active ? 'text-white font-medium' : 'text-white/60 hover:text-white'
+                    }`}
+                  >
+                    <span className="hidden md:inline">{seg.label}</span>
+                    <span className="md:hidden">{seg.short}</span>
+                    {active && (
+                      <motion.span
+                        layoutId="oa-audience-indicator"
+                        transition={{ duration: 0.4, ease }}
+                        className="absolute left-1/2 -translate-x-1/2 sm:left-0 sm:translate-x-0 bottom-0 h-[3px] w-8 rounded-t-sm bg-airway-sun"
+                      />
+                    )}
+                  </Link>
+                </React.Fragment>
+              );
+            })}
+          </nav>
+
+          <Link
+            to="/mitgliederbereich/"
+            className={`hidden sm:inline-flex items-center gap-1.5 text-[13px] transition-colors duration-200 ${
+              location.pathname.startsWith('/mitgliederbereich') ? 'text-white' : 'text-white/60 hover:text-white'
+            }`}
+          >
+            <Lock className="w-3.5 h-3.5" strokeWidth={1.5} />
+            <span>Campus-Login</span>
+          </Link>
         </div>
       </div>
 
-      {/* Main Navigation */}
-      <nav
-        className={`bg-white/95 backdrop-blur-md transition-all duration-200 border-b ${
-          scrolled ? 'border-slate-200/90 shadow-sm py-3' : 'border-slate-200/60 py-3.5'
+      {/* ------------------------------------------------------------------ */}
+      {/* Hauptnavigation                                                      */}
+      {/* ------------------------------------------------------------------ */}
+      <div
+        className={`bg-white/95 backdrop-blur-md border-b transition-colors duration-200 ${
+          scrolled ? 'border-slate-200' : 'border-slate-200/60'
         }`}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
-          <Link to="/" className="flex items-center group" aria-label="Open Airway Academy — Startseite">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-[72px] flex items-center justify-between gap-6">
+          <Link
+            to={homePath}
+            className="flex items-center flex-shrink-0"
+            aria-label={isPatientMode ? 'Open Airway — Information für Patienten & Eltern' : 'Open Airway Academy — Startseite'}
+          >
             <img
               src={ASSETS.logoColor}
               alt="Open Airway Academy — Kompetenz für Schlaf & Atmung"
-              className="h-11 sm:h-12 lg:h-13 w-auto object-contain transition-transform duration-200 group-hover:scale-[1.01]"
+              className="h-10 sm:h-11 w-auto object-contain"
             />
           </Link>
 
-          {/* Desktop 5-Page Architecture (kein Shop!) */}
-          <div className="hidden lg:flex items-center gap-6 xl:gap-7 text-[14px] font-semibold text-slate-700">
-            <Link
-              to="/"
-              className={`py-1 transition-colors hover:text-[#2B4C6F] ${
-                location.pathname === '/' ? 'text-[#2B4C6F] font-bold border-b-2 border-[#64B2E4]' : ''
-              }`}
-            >
-              Startseite
-            </Link>
+          {/* Desktop-Navigation */}
+          {!isPatientMode ? (
+            <nav aria-label="Hauptnavigation" className="hidden lg:flex items-center gap-8 xl:gap-10">
+              <Link to="/akademie/" className={navLinkClass(isActivePath(location.pathname, ['/akademie', '/ueber-uns']))}>
+                Akademie
+                <ActiveBar show={isActivePath(location.pathname, ['/akademie', '/ueber-uns'])} />
+              </Link>
+              <Link to="/dozenten/" className={navLinkClass(isActivePath(location.pathname, ['/dozenten']))}>
+                Dozenten
+                <ActiveBar show={isActivePath(location.pathname, ['/dozenten'])} />
+              </Link>
 
-            {/* Kurse Dropdown */}
-            <div className="relative py-2" onMouseEnter={handleEnter} onMouseLeave={handleLeave}>
-              <div className="flex items-center gap-1">
-                <Link
-                  to="/kurse/"
-                  className={`py-1 transition-colors hover:text-[#2B4C6F] ${
-                    location.pathname.startsWith('/kurse')
-                      ? 'text-[#2B4C6F] font-bold border-b-2 border-[#64B2E4]'
-                      : ''
-                  }`}
-                >
-                  Kurse
-                </Link>
-                <button
-                  type="button"
-                  onClick={() => setCoursesMenuOpen((v) => !v)}
-                  aria-label="Kursmenü öffnen"
-                  className="p-0.5 text-slate-400 hover:text-[#2B4C6F]"
-                >
-                  <ChevronDown
-                    className={`w-3.5 h-3.5 transition-transform ${coursesMenuOpen ? 'rotate-180 text-[#2B4C6F]' : ''}`}
-                  />
-                </button>
+              {/* Kurse */}
+              <div className="relative" onMouseEnter={() => openWithHover('kurse')} onMouseLeave={closeWithDelay}>
+                <div className="flex items-center gap-1">
+                  <Link to="/kurse/" className={navLinkClass(isActivePath(location.pathname, ['/kurse', '/courses']))}>
+                    Kurse
+                    <ActiveBar show={isActivePath(location.pathname, ['/kurse', '/courses'])} />
+                  </Link>
+                  <button
+                    type="button"
+                    aria-label="Kursmenü öffnen"
+                    aria-expanded={openMenu === 'kurse'}
+                    onClick={() => setOpenMenu((m) => (m === 'kurse' ? null : 'kurse'))}
+                    className="p-1 -mr-1 text-slate-400 hover:text-[#13253F] transition-colors"
+                  >
+                    <ChevronDown
+                      strokeWidth={1.5}
+                      className={`w-4 h-4 transition-transform duration-200 ${openMenu === 'kurse' ? 'rotate-180' : ''}`}
+                    />
+                  </button>
+                </div>
+                <AnimatePresence>
+                  {openMenu === 'kurse' && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: 6 }}
+                      transition={{ duration: 0.25, ease }}
+                      className="absolute top-full left-1/2 -translate-x-1/2 pt-4 z-50"
+                    >
+                      <div className="w-[440px] bg-white rounded-xl border border-slate-200 shadow-[0_20px_48px_-24px_rgba(19,37,63,0.28)] overflow-hidden">
+                        <Link
+                          to="/kurse/"
+                          className="group flex items-center justify-between px-6 py-4 border-b border-slate-100 hover:bg-[#FBF9F5] transition-colors"
+                        >
+                          <span className="text-[15px] font-medium text-[#13253F]">Alle Kurse im Überblick</span>
+                          <ArrowRight
+                            strokeWidth={1.5}
+                            className="w-4 h-4 text-slate-400 group-hover:text-[#13253F] group-hover:translate-x-0.5 transition-all"
+                          />
+                        </Link>
+                        <ul className="py-2">
+                          {[...singleCourses, ...alignerCourses].map((c) => (
+                            <li key={c.id}>
+                              <Link
+                                to={`/kurse/#${c.id}`}
+                                className="group flex items-baseline gap-4 px-6 py-3 hover:bg-[#FBF9F5] transition-colors"
+                              >
+                                <span className="w-[68px] flex-shrink-0 text-[12px] font-medium text-slate-500 leading-snug">
+                                  {c.id.includes('kfo') ? 'Aligner' : c.moduleNumber}
+                                </span>
+                                <span className="min-w-0">
+                                  <span className="block text-[14px] text-[#181716] leading-snug group-hover:text-[#13253F]">
+                                    {c.title}
+                                  </span>
+                                  <span className="block text-[12px] text-slate-500 mt-0.5">{c.location}</span>
+                                </span>
+                              </Link>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
 
-              {coursesMenuOpen && (
-                <div className="absolute top-full -left-6 pt-2.5 z-50">
-                  <div className="w-[460px] bg-white rounded-2xl shadow-elevated border border-slate-200/95 overflow-hidden">
-                    <div className="p-4">
-                      <div className="flex items-center justify-between px-2.5 pb-2.5 mb-2 border-b border-slate-100">
-                        <span className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#2B4C6F]">
-                          Die 4 Akademie-Module
-                        </span>
-                        <span className="text-[11px] font-medium text-slate-400">
-                          Direkt auf Kursseite filtern
-                        </span>
-                      </div>
-
-                      <div className="space-y-1">
-                        {courses
-                          .filter((c) => !c.id.includes('kfo'))
-                          .map((c) => (
-                            <Link
-                              key={c.id}
-                              to={`/kurse/?modul=${c.id}`}
-                              onClick={() => setCoursesMenuOpen(false)}
-                              className="group flex items-start gap-3 px-2.5 py-2.5 rounded-xl hover:bg-[#F4F8FC] transition-colors"
-                            >
-                              <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#2B4C6F] bg-[#EBF5FC] px-2 py-0.5 rounded-md whitespace-nowrap flex-shrink-0 mt-0.5">
-                                {c.moduleNumber}
-                              </span>
-                              <div className="min-w-0 flex-1">
-                                <div className="text-[13px] font-bold text-[#181716] group-hover:text-[#2B4C6F] leading-snug">
-                                  {c.title}
-                                </div>
-                              </div>
-                            </Link>
-                          ))}
-                      </div>
-
-                      {/* KFO Aligner Curriculum (alle 4 Module zusammen) */}
-                      {courses
-                        .filter((c) => c.id.includes('kfo'))
-                        .map((c) => (
+              {/* Standorte */}
+              <div className="relative" onMouseEnter={() => openWithHover('standorte')} onMouseLeave={closeWithDelay}>
+                <div className="flex items-center gap-1">
+                  <Link to="/standorte/" className={navLinkClass(isActivePath(location.pathname, ['/standorte', '/dachau', '/hamburg']))}>
+                    Standorte
+                    <ActiveBar show={isActivePath(location.pathname, ['/standorte', '/dachau', '/hamburg'])} />
+                  </Link>
+                  <button
+                    type="button"
+                    aria-label="Standortmenü öffnen"
+                    aria-expanded={openMenu === 'standorte'}
+                    onClick={() => setOpenMenu((m) => (m === 'standorte' ? null : 'standorte'))}
+                    className="p-1 -mr-1 text-slate-400 hover:text-[#13253F] transition-colors"
+                  >
+                    <ChevronDown
+                      strokeWidth={1.5}
+                      className={`w-4 h-4 transition-transform duration-200 ${openMenu === 'standorte' ? 'rotate-180' : ''}`}
+                    />
+                  </button>
+                </div>
+                <AnimatePresence>
+                  {openMenu === 'standorte' && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: 6 }}
+                      transition={{ duration: 0.25, ease }}
+                      className="absolute top-full left-1/2 -translate-x-1/2 pt-4 z-50"
+                    >
+                      <div className="w-[320px] bg-white rounded-xl border border-slate-200 shadow-[0_20px_48px_-24px_rgba(19,37,63,0.28)] overflow-hidden py-2">
+                        {STANDORT_LINKS.map((s, i) => (
                           <Link
-                            key={c.id}
-                            to={`/kurse/?modul=${c.id}`}
-                            onClick={() => setCoursesMenuOpen(false)}
-                            className="mt-3 pt-3 border-t border-slate-100 group block px-3 py-2.5 rounded-xl bg-[#F8FAFC] hover:bg-[#EBF5FC]/55 border border-slate-200/70 transition-colors"
+                            key={s.to}
+                            to={s.to}
+                            className={`group block px-6 py-3 hover:bg-[#FBF9F5] transition-colors ${
+                              i === 0 ? 'border-b border-slate-100 mb-1 pb-3.5' : ''
+                            }`}
                           >
-                            <div className="flex items-center justify-between gap-2 text-[11px]">
-                              <span className="font-extrabold uppercase tracking-wider text-[#2B4C6F]">
-                                KFO Aligner Curriculum
-                              </span>
-                              <span className="font-bold text-[#13294B] bg-white px-2 py-0.5 rounded-md border border-slate-200 whitespace-nowrap">
-                                Alle 4 Module zusammen
-                              </span>
-                            </div>
-                            <div className="text-xs font-medium text-slate-600 mt-1">
-                              Intensiv-Curriculum (Deutsch) mit Dr. Josef Diemer
-                            </div>
+                            <span className="block text-[14px] font-medium text-[#181716] group-hover:text-[#13253F]">
+                              {s.label}
+                            </span>
+                            <span className="block text-[12px] text-slate-500 mt-0.5">{s.sub}</span>
                           </Link>
                         ))}
-                    </div>
-
-                    {/* Footer-Leiste */}
-                    <div className="px-5 py-3 bg-[#F7FAFC] border-t border-slate-200/80 flex items-center justify-between gap-4">
-                      <Link
-                        to="/kurse/"
-                        onClick={() => setCoursesMenuOpen(false)}
-                        className="text-xs font-extrabold text-[#2B4C6F] hover:text-[#1C334D] inline-flex items-center gap-1.5"
-                      >
-                        <span>Alle Kurse &amp; Termine ansehen</span>
-                        <ArrowRight className="w-3.5 h-3.5 text-[#3E92CA]" />
-                      </Link>
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            <Link
-              to="/ueber-uns/"
-              className={`py-1 transition-colors hover:text-[#2B4C6F] ${
-                location.pathname.startsWith('/ueber-uns')
-                  ? 'text-[#2B4C6F] font-bold border-b-2 border-[#64B2E4]'
-                  : ''
-              }`}
-            >
-              Akademie &amp; Dozenten
-            </Link>
-
-            <Link
-              to="/standorte/"
-              className={`py-1 transition-colors hover:text-[#2B4C6F] ${
-                location.pathname.startsWith('/standorte')
-                  ? 'text-[#2B4C6F] font-bold border-b-2 border-[#64B2E4]'
-                  : ''
-              }`}
-            >
-              Standorte
-            </Link>
-
-            {/* Für Patienten Dropdown (sehr übersichtlich) */}
-            <div
-              className="relative py-2"
-              onMouseEnter={handlePatientsEnter}
-              onMouseLeave={handlePatientsLeave}
-            >
-              <div className="flex items-center gap-1">
-                <Link
-                  to="/patienten/"
-                  className={`py-1 transition-colors hover:text-[#2B4C6F] ${
-                    location.pathname.startsWith('/patienten')
-                      ? 'text-[#2B4C6F] font-bold border-b-2 border-[#64B2E4]'
-                      : ''
-                  }`}
-                >
-                  Für Patienten
-                </Link>
-                <button
-                  type="button"
-                  onClick={() => setPatientsMenuOpen((v) => !v)}
-                  aria-label="Patientenmenü öffnen"
-                  className="p-0.5 text-slate-400 hover:text-[#2B4C6F]"
-                >
-                  <ChevronDown
-                    className={`w-3.5 h-3.5 transition-transform ${
-                      patientsMenuOpen ? 'rotate-180 text-[#2B4C6F]' : ''
-                    }`}
-                  />
-                </button>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
+            </nav>
+          ) : (
+            <nav aria-label="Kapitel für Patienten & Eltern" className="hidden lg:flex items-center gap-6 xl:gap-8">
+              {PATIENT_CHAPTERS.map((ch) => {
+                const active = onPatientPage && activeChapter === ch.id;
+                return (
+                  <Link
+                    key={ch.id}
+                    to={`/patienten/#${ch.id}`}
+                    title={ch.long}
+                    onClick={() => scrollToChapter(ch.id)}
+                    className={navLinkClass(active)}
+                  >
+                    {ch.label}
+                    <ActiveBar show={active} />
+                  </Link>
+                );
+              })}
+            </nav>
+          )}
 
-              {patientsMenuOpen && (
-                <div className="absolute top-full right-0 pt-2.5 z-50">
-                  <div className="w-[320px] bg-white rounded-2xl shadow-elevated border border-slate-200/95 overflow-hidden p-3">
-                    <div className="px-2.5 pb-2 mb-1.5 border-b border-slate-100">
-                      <span className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#2B4C6F]">
-                        Für Patienten &amp; Eltern
-                      </span>
-                    </div>
-                    <div className="space-y-0.5">
-                      {patientChapters.map((ch) => (
-                        <Link
-                          key={ch.id}
-                          to={`/patienten/#${ch.id}`}
-                          onClick={() => {
-                            setPatientsMenuOpen(false);
-                            if (location.pathname.startsWith('/patienten')) {
-                              document.getElementById(ch.id)?.scrollIntoView({ behavior: 'smooth' });
-                            }
-                          }}
-                          className="group flex items-center justify-between gap-3 px-2.5 py-2 rounded-xl hover:bg-[#F4F8FC] transition-colors"
-                        >
-                          <div>
-                            <div className="text-[13px] font-bold text-[#181716] group-hover:text-[#2B4C6F] leading-snug">
-                              {ch.label}
-                            </div>
-                            <div className="text-[11px] text-slate-500">{ch.sub}</div>
-                          </div>
-                          <ArrowRight className="w-3.5 h-3.5 text-slate-300 group-hover:text-[#2B4C6F] group-hover:translate-x-0.5 transition-all flex-shrink-0" />
-                        </Link>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
+          {/* Primäraktion */}
+          <div className="hidden lg:flex items-center flex-shrink-0">
+            {!isPatientMode ? (
+              <Link
+                to="/kurse/#anfrage"
+                className="inline-flex items-center gap-2 h-11 px-5 rounded-lg bg-[#13253F] hover:bg-[#1C334D] text-white text-[14px] font-medium transition-colors duration-200"
+              >
+                <span>Kurs anmelden</span>
+                <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
+              </Link>
+            ) : (
+              <Link
+                to="/patienten/#praxisfinder"
+                onClick={() => scrollToChapter('praxisfinder')}
+                className="inline-flex items-center gap-2 h-11 px-5 rounded-lg bg-[#13253F] hover:bg-[#1C334D] text-white text-[14px] font-medium transition-colors duration-200"
+              >
+                <span>Praxis finden</span>
+                <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
+              </Link>
+            )}
           </div>
 
-          {/* Action Buttons */}
-          <div className="hidden lg:flex items-center gap-3">
-            <Link
-              to="/mitgliederbereich/"
-              className={`inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold border transition-all ${
-                location.pathname.startsWith('/mitgliederbereich')
-                  ? 'bg-[#EBF5FC] text-[#2B4C6F] border-[#64B2E4]'
-                  : 'bg-white text-slate-700 border-slate-300/90 hover:border-[#2B4C6F] hover:text-[#2B4C6F]'
-              }`}
-            >
-              <Lock className="w-3.5 h-3.5 text-[#3E92CA]" />
-              <span>Campus Login</span>
-            </Link>
-            <Link
-              to="/kurse/#anfrage"
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#2B4C6F] hover:bg-[#1C334D] text-white text-xs font-bold border border-[#1C334D] border-b-[3px] border-b-[#132437] shadow-xs transition-all"
-            >
-              <span>Kurs anmelden</span>
-              <ArrowRight className="w-3.5 h-3.5 text-[#64B2E4]" />
-            </Link>
-          </div>
-
-          {/* Mobile Toggle */}
+          {/* Mobile-Toggle */}
           <button
             type="button"
             onClick={() => setMobileOpen((v) => !v)}
-            aria-label="Navigation umschalten"
-            className="lg:hidden p-2 rounded-xl border border-slate-200 text-[#181716] hover:bg-slate-50"
+            aria-label={mobileOpen ? 'Menü schließen' : 'Menü öffnen'}
+            aria-expanded={mobileOpen}
+            className="lg:hidden -mr-2 p-2.5 rounded-lg text-[#13253F] hover:bg-slate-100 transition-colors"
           >
-            {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            {mobileOpen ? <X className="w-6 h-6" strokeWidth={1.5} /> : <Menu className="w-6 h-6" strokeWidth={1.5} />}
           </button>
         </div>
+      </div>
 
-        {/* Mobile Drawer */}
+      {/* ------------------------------------------------------------------ */}
+      {/* Mobile-Drawer                                                        */}
+      {/* ------------------------------------------------------------------ */}
+      <AnimatePresence>
         {mobileOpen && (
-          <div className="lg:hidden bg-white border-t border-slate-200 px-4 py-5 space-y-2 shadow-lg">
-            <Link to="/" className="block px-3 py-2.5 rounded-xl font-bold text-[#181716] hover:bg-slate-50">
-              Startseite (Akademie)
-            </Link>
-            <Link to="/kurse/" className="block px-3 py-2.5 rounded-xl font-bold text-[#181716] hover:bg-slate-50">
-              Kurse &amp; Curricula (Kurse 2–5 + KFO)
-            </Link>
-            <Link to="/ueber-uns/" className="block px-3 py-2.5 rounded-xl font-bold text-[#181716] hover:bg-slate-50">
-              Akademie &amp; Dozenten
-            </Link>
-            <Link to="/standorte/" className="block px-3 py-2.5 rounded-xl font-bold text-[#181716] hover:bg-slate-50">
-              Standorte &amp; Partnerpraxen
-            </Link>
-            <Link to="/patienten/" className="block px-3 py-2.5 rounded-xl font-bold text-[#2B4C6F] bg-[#EBF5FC]/60">
-              Informationen für Patienten &amp; Eltern
-            </Link>
-            <div className="pt-3 border-t border-slate-100 grid grid-cols-2 gap-2.5">
-              <Link
-                to="/mitgliederbereich/"
-                className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl border border-slate-300 font-bold text-xs text-[#181716]"
-              >
-                <Lock className="w-3.5 h-3.5 text-[#3E92CA]" />
-                <span>Campus Login</span>
-              </Link>
-              <Link
-                to="/kurse/#anfrage"
-                className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-[#2B4C6F] text-white font-bold text-xs"
-              >
-                <span>Kurs anmelden</span>
-              </Link>
+          <motion.div
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.3, ease }}
+            className="lg:hidden absolute left-0 right-0 top-full h-[calc(100dvh-112px)] overflow-y-auto bg-[#FBF9F5] border-b border-slate-200"
+          >
+            <div className="px-5 sm:px-8 pt-4 pb-10 flex flex-col min-h-full">
+              {!isPatientMode ? (
+                <nav aria-label="Hauptnavigation mobil" className="divide-y divide-slate-200/80">
+                  {[
+                    { to: '/akademie/', label: 'Akademie', active: isActivePath(location.pathname, ['/akademie', '/ueber-uns']) },
+                    { to: '/dozenten/', label: 'Dozenten', active: isActivePath(location.pathname, ['/dozenten']) },
+                    { to: '/kurse/', label: 'Kurse', active: isActivePath(location.pathname, ['/kurse', '/courses']) },
+                  ].map((item) => (
+                    <Link
+                      key={item.to}
+                      to={item.to}
+                      className="flex items-center justify-between py-4 text-[20px] font-medium text-[#13253F]"
+                    >
+                      <span>{item.label}</span>
+                      {item.active && <span className="oa-accent-rule oa-accent-rule--ink !w-6" />}
+                    </Link>
+                  ))}
+                  <div className="py-4">
+                    <Link to="/standorte/" className="flex items-center justify-between text-[20px] font-medium text-[#13253F]">
+                      <span>Standorte</span>
+                      {isActivePath(location.pathname, ['/standorte', '/dachau', '/hamburg']) && (
+                        <span className="oa-accent-rule oa-accent-rule--ink !w-6" />
+                      )}
+                    </Link>
+                    <div className="mt-3 pl-4 border-l border-slate-200 space-y-2.5">
+                      <Link to="/standorte/dachau/" className="block text-[15px] text-slate-600 hover:text-[#13253F]">
+                        Open Airway Dachau
+                      </Link>
+                      <Link to="/standorte/hamburg/" className="block text-[15px] text-slate-600 hover:text-[#13253F]">
+                        Open Airway Hamburg
+                      </Link>
+                    </div>
+                  </div>
+                </nav>
+              ) : (
+                <nav aria-label="Kapitel für Patienten & Eltern mobil" className="divide-y divide-slate-200/80">
+                  {PATIENT_CHAPTERS.map((ch) => (
+                    <Link
+                      key={ch.id}
+                      to={`/patienten/#${ch.id}`}
+                      onClick={() => scrollToChapter(ch.id)}
+                      className="flex items-center justify-between py-4 text-[19px] font-medium text-[#13253F]"
+                    >
+                      <span>{ch.long}</span>
+                      <ArrowRight className="w-4 h-4 text-slate-400" strokeWidth={1.5} />
+                    </Link>
+                  ))}
+                  <Link to="/standorte/" className="flex items-center justify-between py-4 text-[19px] font-medium text-[#13253F]">
+                    <span>Standorte</span>
+                    <ArrowRight className="w-4 h-4 text-slate-400" strokeWidth={1.5} />
+                  </Link>
+                </nav>
+              )}
+
+              <div className="mt-8 space-y-3">
+                {!isPatientMode ? (
+                  <Link
+                    to="/kurse/#anfrage"
+                    className="flex items-center justify-center gap-2 h-12 rounded-lg bg-[#13253F] text-white text-[15px] font-medium"
+                  >
+                    <span>Kurs anmelden</span>
+                    <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
+                  </Link>
+                ) : (
+                  <Link
+                    to="/patienten/#praxisfinder"
+                    onClick={() => scrollToChapter('praxisfinder')}
+                    className="flex items-center justify-center gap-2 h-12 rounded-lg bg-[#13253F] text-white text-[15px] font-medium"
+                  >
+                    <span>Praxis finden</span>
+                    <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
+                  </Link>
+                )}
+                <Link
+                  to="/mitgliederbereich/"
+                  className="flex items-center justify-center gap-2 h-12 rounded-lg border border-slate-300 bg-white text-[#13253F] text-[15px] font-medium"
+                >
+                  <Lock className="w-4 h-4" strokeWidth={1.5} />
+                  <span>Campus-Login</span>
+                </Link>
+              </div>
             </div>
-          </div>
+          </motion.div>
         )}
-      </nav>
+      </AnimatePresence>
     </header>
   );
 };

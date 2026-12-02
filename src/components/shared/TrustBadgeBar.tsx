@@ -6,7 +6,7 @@ export const TrustBadgeBar: React.FC = () => {
     {
       icon: Award,
       title: 'Teilnahmezertifikat',
-      sub: 'Inkl. Kursverpflegung & Nachweis',
+      sub: 'Inkl. Verpflegung & Nachweis',
     },
     {
       icon: Globe2,
@@ -15,8 +15,8 @@ export const TrustBadgeBar: React.FC = () => {
     },
     {
       icon: Stethoscope,
-      title: 'Praxisorientierte Module',
-      sub: 'Einzeln buchbar · ab 3: 100 € Rabatt',
+      title: 'Praxisnahe Fortbildung',
+      sub: 'Einzeln buchbar · direkt umsetzbar',
     },
     {
       icon: Lock,
@@ -37,7 +37,7 @@ export const TrustBadgeBar: React.FC = () => {
                 className="group relative flex items-center gap-4 p-4 sm:p-5 rounded-xl sm:rounded-2xl transition-all duration-300 hover:bg-[#F7FAFC] hover:-translate-y-0.5 cursor-default"
               >
                 <div className="relative flex-shrink-0 w-12 h-12 rounded-xl bg-[#EBF5FC] text-[#2B4C6F] border border-[#64B2E4]/30 flex items-center justify-center shadow-xs group-hover:bg-[#2B4C6F] group-hover:text-white group-hover:border-[#2B4C6F] group-hover:scale-105 transition-all duration-300">
-                  <IconComp className="w-5 h-5" strokeWidth={1.75} />
+                  <IconComp className="w-5 h-5" strokeWidth={1.5} />
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="text-[15px] sm:text-base font-extrabold tracking-tight text-[#181716] leading-snug">

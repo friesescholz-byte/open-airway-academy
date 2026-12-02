@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { motion } from 'framer-motion';
 import {
   Activity,
   AlertCircle,
@@ -21,6 +22,8 @@ import {
 import { ASSETS } from '../constants/assets';
 import { AcademyHeroButton } from '../components/shared/AcademyHeroButton';
 import { PracticeFinderSection } from '../components/shared/PracticeFinderSection';
+
+const patEase = [0.22, 1, 0.36, 1] as const;
 
 export const PatientsPage: React.FC = () => {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
@@ -52,23 +55,92 @@ export const PatientsPage: React.FC = () => {
   return (
     <div className="bg-[#FBF9F5] text-[#181716]">
       {/* =================================================================== */}
-      {/* 1. HERO FÜR PATIENTEN & ELTERN (BEIDE BILDER RECHTS, OHNE LEISTE)   */}
+      {/* 1. HERO FÜR PATIENTEN & ELTERN (BLAU + FESTSTEHENDES BILD + 1 CTA)  */}
       {/* =================================================================== */}
-      <section className="oa-subpage-hero pt-14 pb-20 lg:pt-20 lg:pb-24 border-b border-white/10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            <div className="lg:col-span-6 space-y-6">
-              <div className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#9CC2E0] border-l-2 border-[#64B2E4] pl-3.5">
-                Verständliche Aufklärung für Patienten &amp; Eltern
+      <section className="relative pt-12 sm:pt-16 lg:pt-20 pb-36 sm:pb-44 overflow-hidden bg-[#0E1E38] text-white">
+        {/* Eigenständiges Schlaf- & Nasenatmungs-Motiv, am Desktop feststehend */}
+        <div className="absolute inset-0 pointer-events-none select-none z-0 overflow-hidden" aria-hidden="true">
+          <div
+            className="hidden lg:block absolute inset-0 bg-cover bg-no-repeat lg:bg-fixed"
+            style={{
+              backgroundImage: `url(${ASSETS.heroPatientSleep})`,
+              backgroundPosition: '70% center',
+              opacity: 0.78,
+            }}
+          />
+          <div
+            className="lg:hidden absolute inset-0 bg-cover bg-no-repeat"
+            style={{
+              backgroundImage: `url(${ASSETS.heroPatientSleepMobile})`,
+              backgroundPosition: '72% 100%',
+              opacity: 0.70,
+            }}
+          />
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(96deg, rgba(14,30,56,0.97) 0%, rgba(14,30,56,0.88) 40%, rgba(14,30,56,0.44) 70%, rgba(14,30,56,0.18) 100%)',
+            }}
+          />
+          <div
+            className="absolute inset-x-0 bottom-0 h-56"
+            style={{
+              background:
+                'linear-gradient(to bottom, rgba(14,30,56,0) 0%, rgba(14,30,56,0.45) 55%, rgba(14,30,56,0.92) 100%)',
+            }}
+          />
+        </div>
+
+        {/* Hauchzarte Airflow-Führungslinie & Eckring (lässt das Patientenmotiv komplett atmen) */}
+        <div
+          className="hidden lg:block absolute right-0 top-0 bottom-0 w-[64%] xl:w-[60%] 2xl:w-[56%] pointer-events-none z-[5] overflow-hidden opacity-[0.22]"
+          aria-hidden="true"
+        >
+          <svg
+            viewBox="0 0 1000 1000"
+            preserveAspectRatio="none"
+            className="w-full h-full"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M 210,0 C 142,205 114,430 152,645 C 185,830 254,940 306,1000"
+              stroke="#9CC2E0"
+              strokeOpacity="0.45"
+              strokeWidth="1.5"
+              strokeDasharray="9 7"
+            />
+            <circle cx="892" cy="142" r="98" stroke="rgba(255,255,255,0.22)" strokeWidth="1.25" />
+            <circle cx="892" cy="142" r="56" stroke="rgba(252,220,52,0.4)" strokeWidth="1.4" />
+          </svg>
+        </div>
+
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-20">
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, ease: patEase }}
+            className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start"
+          >
+            <div className="lg:col-span-7 space-y-6 lg:space-y-7 lg:pt-4">
+              <div>
+                <div className="text-[11px] sm:text-xs font-extrabold uppercase tracking-[0.16em] text-[#9CC2E0]">
+                  Verständliche Aufklärung für Patienten &amp; Eltern
+                </div>
+                <span className="oa-accent-rule mt-3" aria-hidden="true" />
               </div>
-              <h1 className="font-display text-4xl sm:text-5xl lg:text-[54px] font-extrabold text-white tracking-tight leading-[1.06]">
+
+              <h1 className="font-display text-[40px] sm:text-[54px] lg:text-[60px] xl:text-[66px] font-extrabold text-white tracking-[-0.03em] leading-[1.03]">
                 Richtig atmen. Erholsam schlafen.{' '}
-                <span className="text-[#9CC2E0]">Ursachen erkennen.</span>
+                <span className="text-airway-sun">Ursachen erkennen.</span>
               </h1>
-              <p className="text-base sm:text-lg text-[#C3D1E1] leading-relaxed">
+
+              <p className="text-[16px] sm:text-[18px] text-[#C9D6E6] leading-[1.65] max-w-[540px]">
                 Schnarchen, offener Mund, Tagesmüdigkeit oder Zähneknirschen haben oft dieselbe Ursache: verengte Atemwege. Unsere Schaubilder zeigen Ihnen auf einen Blick, wie alles zusammenhängt.
               </p>
-              <div className="flex flex-wrap items-center gap-4 pt-2">
+
+              <div className="pt-2">
                 <AcademyHeroButton
                   to="/patienten/#praxisfinder"
                   onClick={() => scrollToId('praxisfinder')}
@@ -76,24 +148,67 @@ export const PatientsPage: React.FC = () => {
                 />
               </div>
             </div>
+          </motion.div>
+        </div>
 
-            <div className="lg:col-span-6 grid grid-cols-2 gap-4 sm:gap-6 items-center">
-              <div className="oa-hover-card rounded-3xl overflow-hidden border border-white/15 shadow-elevated bg-[#13294B]">
-                <img
-                  src={ASSETS.patientChild}
-                  alt="Gesunde Kiefer- und Atemwegsentwicklung im Kindesalter"
-                  className="oa-hover-img w-full aspect-[4/5] object-cover"
-                />
-              </div>
-              <div className="oa-hover-card rounded-3xl overflow-hidden border border-white/15 shadow-elevated bg-[#13294B] mt-8">
-                <img
-                  src={ASSETS.patientSleep}
-                  alt="Erholsamer Schlaf durch freie Atemwege"
-                  className="oa-hover-img w-full aspect-[4/5] object-cover"
-                />
-              </div>
-            </div>
-          </div>
+        {/* Nahtloser Airflow-Übergang in die Patientensektion (#EDF4FA) */}
+        <div className="absolute inset-x-0 bottom-0 h-28 sm:h-36 pointer-events-none select-none z-10 overflow-hidden" aria-hidden="true">
+          <svg
+            viewBox="0 0 1440 160"
+            preserveAspectRatio="none"
+            className="w-full h-full"
+            fill="none"
+          >
+            <defs>
+              <linearGradient id="patHeroWave1" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="#64B2E4" stopOpacity="0" />
+                <stop offset="28%" stopColor="#64B2E4" stopOpacity="0.48" />
+                <stop offset="56%" stopColor="#FCDC34" stopOpacity="0.45" />
+                <stop offset="82%" stopColor="#8AC8EE" stopOpacity="0.42" />
+                <stop offset="100%" stopColor="#2B4C6F" stopOpacity="0" />
+              </linearGradient>
+              <linearGradient id="patHeroWave2" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="#8AC8EE" stopOpacity="0" />
+                <stop offset="42%" stopColor="#BAE6FD" stopOpacity="0.62" />
+                <stop offset="72%" stopColor="#FCDC34" stopOpacity="0.34" />
+                <stop offset="100%" stopColor="#64B2E4" stopOpacity="0" />
+              </linearGradient>
+              <linearGradient id="patHeroWaveMist" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stopColor="#8AC8EE" stopOpacity="0.14" />
+                <stop offset="100%" stopColor="#EDF4FA" stopOpacity="0" />
+              </linearGradient>
+            </defs>
+
+            <path
+              d="M 0,68 C 340,136 740,14 1110,64 C 1270,86 1375,78 1440,58 L 1440,160 L 0,160 Z"
+              fill="url(#patHeroWaveMist)"
+            />
+            <path
+              d="M 0,94 C 350,146 730,36 1095,80 C 1265,100 1375,92 1440,74 L 1440,161 L 0,161 Z"
+              fill="#EDF4FA"
+            />
+            <path
+              d="M -40,86 C 320,142 715,28 1095,74 C 1270,95 1380,86 1480,66"
+              stroke="url(#patHeroWave1)"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+            />
+            <path
+              d="M -40,86 C 320,142 715,28 1095,74 C 1270,95 1380,86 1480,66"
+              stroke="url(#patHeroWave2)"
+              strokeWidth="2.1"
+              strokeLinecap="round"
+              className="hero-airway-pulse"
+            />
+            <path
+              d="M -40,66 C 335,126 730,12 1115,58 C 1280,78 1385,72 1480,52"
+              stroke="url(#patHeroWave1)"
+              strokeWidth="1.15"
+              strokeLinecap="round"
+              opacity="0.55"
+              className="hero-airway-pulse-slow"
+            />
+          </svg>
         </div>
       </section>
 
@@ -102,7 +217,7 @@ export const PatientsPage: React.FC = () => {
       {/* =================================================================== */}
       <section
         id="ursachen"
-        className="relative py-20 sm:py-24 bg-[#EDF4FA] border-b border-[#D8E6F2] overflow-hidden scroll-mt-20"
+        className="relative py-16 sm:py-22 bg-[#EDF4FA] border-b border-[#D8E6F2] overflow-hidden scroll-mt-20"
       >
         {/* Anatomisches Profil- & Atemwegs-Wasserzeichen im Hintergrund */}
         <div
@@ -158,7 +273,13 @@ export const PatientsPage: React.FC = () => {
         </div>
 
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-          <div className="max-w-3xl space-y-3">
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: '-60px' }}
+            transition={{ duration: 0.55, ease: patEase }}
+            className="max-w-3xl space-y-3"
+          >
             <span className="editorial-eyebrow">1. Ursachen einfach erklärt</span>
             <h2 className="font-display text-3xl sm:text-4xl lg:text-[44px] font-extrabold text-[#13294B] leading-[1.08]">
               Das Grundprinzip: Warum die Nase den Kiefer und den Schlaf steuert.
@@ -166,101 +287,145 @@ export const PatientsPage: React.FC = () => {
             <p className="text-base sm:text-lg text-[#3E4F65] leading-relaxed">
               Dieses Schaubild zeigt Schritt für Schritt, was im Körper passiert, wenn wir durch die Nase oder durch den Mund atmen:
             </p>
-          </div>
+          </motion.div>
 
-          {/* GROSSES VOLLE-BREITE SCHAUBILD 1: NASENATMUNG VS. MUNDATMUNG */}
-          <div className="space-y-6">
-            {/* Pfad A: Gesunde Nasenatmung (Volle Breite, große gut lesbare Schrift!) */}
-            <div className="oa-hover-card bg-white rounded-3xl p-6 sm:p-8 border border-[#BFD9EE] shadow-subtle space-y-6">
-              <div className="flex flex-col sm:flex-row sm:items-center gap-5 pb-5 border-b border-slate-100">
+          {/* VERGLEICHS-SCHEMA 1: NASENATMUNG VS. MUNDATMUNG IM DIREKTEN GEGENÜBER */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 items-stretch">
+            {/* Linke Spalte: Gesunde Nasenatmung */}
+            <motion.div
+              initial={{ opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: '-60px' }}
+              transition={{ duration: 0.55, ease: patEase }}
+              className="oa-hover-card bg-white rounded-3xl border border-[#BFD9EE] shadow-subtle overflow-hidden flex flex-col"
+            >
+              <div className="aspect-[16/9] w-full overflow-hidden bg-[#E5EFF7]">
                 <img
-                  src={ASSETS.patAtemwege}
-                  alt="Gesunde Nasenatmung"
-                  className="w-24 h-24 rounded-2xl object-cover border border-slate-200 flex-shrink-0"
+                  src={ASSETS.patientSleep}
+                  alt="Ruhiger Schlaf bei geschlossenen Lippen durch gesunde Nasenatmung"
+                  className="oa-hover-img w-full h-full object-cover object-center"
                   loading="lazy"
                 />
-                <div className="space-y-1.5">
+              </div>
+
+              <div className="p-6 sm:p-8 flex-1 flex flex-col">
+                <div className="pb-5 border-b border-slate-100 space-y-2.5">
                   <span className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-[#2B4C6F] text-white text-xs font-extrabold uppercase tracking-wider">
-                    <Wind className="w-4 h-4 text-[#8AC8EE]" />
+                    <Wind className="w-3.5 h-3.5 text-[#8AC8EE]" />
                     Idealfall · Gesunde Nasenatmung (Tag &amp; Nacht)
                   </span>
-                  <h3 className="font-display text-2xl sm:text-3xl font-extrabold text-[#13294B]">
+                  <h3 className="font-display text-2xl font-extrabold text-[#13294B] leading-snug">
                     Mund geschlossen · Luft strömt ruhig durch die Nase
                   </h3>
                 </div>
-              </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                {[
-                  { nr: '1', t: 'Nase filtert', s: 'Wärmt die Luft & bildet Stickoxid (O₂-Aufnahme).' },
-                  { nr: '2', t: 'Zunge oben', s: 'Ruht sanft oben am Gaumen und gibt Halt.' },
-                  { nr: '3', t: 'Breiter Kiefer', s: 'Genug Platz für alle Zähne & weite Nasenwege.' },
-                  { nr: '4', t: 'Tiefer Schlaf', s: 'Ruhiges Gehirn, Erholung & volle Konzentration.' },
-                ].map((item, idx) => (
-                  <div
-                    key={idx}
-                    className="bg-[#F4F9FD] rounded-2xl p-5 border border-[#D5E6F4] flex flex-col justify-between space-y-3"
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="w-7 h-7 rounded-full bg-[#2B4C6F] text-white text-xs font-extrabold flex items-center justify-center">
-                        {item.nr}
-                      </span>
-                      {idx < 3 && <ArrowRight className="w-4 h-4 text-[#3E92CA]" />}
-                    </div>
-                    <div>
-                      <div className="text-lg font-extrabold text-[#13294B]">{item.t}</div>
-                      <p className="text-[15px] text-slate-700 mt-1 leading-relaxed">{item.s}</p>
-                    </div>
-                  </div>
-                ))}
+                <ol className="mt-5 space-y-3 flex-1">
+                  {[
+                    { nr: '1', label: 'Atmung', t: 'Nase filtert', s: 'Wärmt die Luft & bildet Stickoxid (O₂-Aufnahme).' },
+                    { nr: '2', label: 'Zunge', t: 'Zunge oben', s: 'Ruht sanft oben am Gaumen und gibt Halt.' },
+                    { nr: '3', label: 'Kiefer', t: 'Breiter Kiefer', s: 'Genug Platz für alle Zähne & weite Nasenwege.' },
+                    { nr: '4', label: 'Schlaf', t: 'Tiefer Schlaf', s: 'Ruhiges Gehirn, Erholung & volle Konzentration.' },
+                  ].map((item, idx) => (
+                    <motion.li
+                      key={item.nr}
+                      initial={{ opacity: 0, x: -12 }}
+                      whileInView={{ opacity: 1, x: 0 }}
+                      viewport={{ once: true, margin: '-40px' }}
+                      transition={{ duration: 0.45, delay: 0.08 * idx, ease: patEase }}
+                      className="group relative bg-[#F4F9FD] hover:bg-[#EBF5FC] rounded-2xl p-4 sm:p-5 border border-[#D5E6F4] hover:border-[#64B2E4] hover:-translate-y-0.5 hover:shadow-md transition-all duration-300 flex items-start gap-4"
+                    >
+                      <div className="flex flex-col items-center flex-shrink-0 pt-0.5">
+                        <span className="w-8 h-8 rounded-full bg-[#2B4C6F] group-hover:bg-[#1C334D] group-hover:scale-105 text-white text-xs font-extrabold flex items-center justify-center transition-all duration-300">
+                          {item.nr}
+                        </span>
+                        {idx < 3 && (
+                          <span className="w-[1.5px] h-4 bg-[#8AC8EE]/60 group-hover:bg-[#3E92CA] mt-1.5 rounded-full transition-colors duration-300" aria-hidden="true" />
+                        )}
+                      </div>
+                      <div className="min-w-0">
+                        <div className="text-[11px] font-bold uppercase tracking-wider text-[#3E92CA] group-hover:text-[#2B4C6F] transition-colors">
+                          {item.label}
+                        </div>
+                        <div className="font-display text-lg font-extrabold text-[#13294B] leading-snug">
+                          {item.t}
+                        </div>
+                        <p className="text-sm sm:text-[15px] text-slate-700 mt-0.5 leading-relaxed">
+                          {item.s}
+                        </p>
+                      </div>
+                    </motion.li>
+                  ))}
+                </ol>
               </div>
-            </div>
+            </motion.div>
 
-            {/* Pfad B: Chronische Mundatmung (Volle Breite, große gut lesbare Schrift!) */}
-            <div className="oa-hover-card bg-white rounded-3xl p-6 sm:p-8 border border-amber-200/90 shadow-subtle space-y-6">
-              <div className="flex flex-col sm:flex-row sm:items-center gap-5 pb-5 border-b border-slate-100">
+            {/* Rechte Spalte: Dauerhafte Mundatmung */}
+            <motion.div
+              initial={{ opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: '-60px' }}
+              transition={{ duration: 0.55, delay: 0.08, ease: patEase }}
+              className="oa-hover-card bg-white rounded-3xl border border-airway-sunDeep/55 shadow-subtle overflow-hidden flex flex-col"
+            >
+              <div className="aspect-[16/9] w-full overflow-hidden bg-[#FDF6DC]">
                 <img
-                  src={ASSETS.patMundatmungKind}
-                  alt="Folgen der Mundatmung"
-                  className="w-24 h-24 rounded-2xl object-cover border border-amber-200 flex-shrink-0"
+                  src="https://pub-b33108412309406a9a941ddc51e9a5b9.r2.dev/open-airway-academy/media/patienten/patienten-kind-mundatmung-02.webp"
+                  alt="Schlafendes Kind mit offenem Mund als sichtbares Zeichen einer Mundatmung"
+                  className="oa-hover-img w-full h-full object-cover object-center"
                   loading="lazy"
                 />
-                <div className="space-y-1.5">
-                  <span className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-amber-900 text-white text-xs font-extrabold uppercase tracking-wider">
-                    <AlertCircle className="w-4 h-4 text-amber-300" />
+              </div>
+
+              <div className="p-6 sm:p-8 flex-1 flex flex-col">
+                <div className="pb-5 border-b border-slate-100 space-y-2.5">
+                  <span className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-[#13253F] text-white text-xs font-extrabold uppercase tracking-wider">
+                    <AlertCircle className="w-3.5 h-3.5 text-airway-sun" />
                     Warnsignal · Bei 2 von 4 Kindern sichtbar
                   </span>
-                  <h3 className="font-display text-2xl sm:text-3xl font-extrabold text-[#181716]">
+                  <h3 className="font-display text-2xl font-extrabold text-[#181716] leading-snug">
                     Dauerhafte Mundatmung · Die Kettenreaktion
                   </h3>
                 </div>
-              </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                {[
-                  { nr: '1', t: 'Trockene Luft', s: 'Ungefilterte Luft reizt Mandeln & Mittelohr.' },
-                  { nr: '2', t: 'Zunge sinkt ab', s: 'Am oberen Gaumen fehlt der formende Gegendruck.' },
-                  { nr: '3', t: 'Schmaler Kiefer', s: 'Hoher Gaumen & eng oder schief stehende Zähne.' },
-                  { nr: '4', t: 'Enger Rachen', s: 'Unruhiger Schlaf, Schnarchen & Tagesmüdigkeit.' },
-                ].map((item, idx) => (
-                  <div
-                    key={idx}
-                    className="bg-[#FDF8F6] rounded-2xl p-5 border border-amber-200/80 flex flex-col justify-between space-y-3"
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="w-7 h-7 rounded-full bg-amber-900 text-white text-xs font-extrabold flex items-center justify-center">
-                        {item.nr}
-                      </span>
-                      {idx < 3 && <ArrowRight className="w-4 h-4 text-amber-700" />}
-                    </div>
-                    <div>
-                      <div className="text-lg font-extrabold text-[#181716]">{item.t}</div>
-                      <p className="text-[15px] text-slate-700 mt-1 leading-relaxed">{item.s}</p>
-                    </div>
-                  </div>
-                ))}
+                <ol className="mt-5 space-y-3 flex-1">
+                  {[
+                    { nr: '1', label: 'Atmung', t: 'Trockene Luft', s: 'Ungefilterte Luft reizt Mandeln & Mittelohr.' },
+                    { nr: '2', label: 'Zunge', t: 'Zunge sinkt ab', s: 'Am oberen Gaumen fehlt der formende Gegendruck.' },
+                    { nr: '3', label: 'Kiefer', t: 'Schmaler Kiefer', s: 'Hoher Gaumen & eng oder schief stehende Zähne.' },
+                    { nr: '4', label: 'Schlaf', t: 'Enger Rachen', s: 'Unruhiger Schlaf, Schnarchen & Tagesmüdigkeit.' },
+                  ].map((item, idx) => (
+                    <motion.li
+                      key={item.nr}
+                      initial={{ opacity: 0, x: 12 }}
+                      whileInView={{ opacity: 1, x: 0 }}
+                      viewport={{ once: true, margin: '-40px' }}
+                      transition={{ duration: 0.45, delay: 0.08 * idx, ease: patEase }}
+                      className="group relative bg-airway-sunSoft hover:bg-[#FFF4BF] rounded-2xl p-4 sm:p-5 border border-airway-sun/55 hover:border-airway-sunDeep hover:-translate-y-0.5 hover:shadow-md transition-all duration-300 flex items-start gap-4"
+                    >
+                      <div className="flex flex-col items-center flex-shrink-0 pt-0.5">
+                        <span className="w-8 h-8 rounded-full bg-[#13253F] group-hover:bg-airway-sun text-airway-sun group-hover:text-[#13253F] group-hover:scale-105 text-xs font-extrabold flex items-center justify-center transition-all duration-300">
+                          {item.nr}
+                        </span>
+                        {idx < 3 && (
+                          <span className="w-[1.5px] h-4 bg-airway-sunDeep/55 group-hover:bg-airway-sunDeep mt-1.5 rounded-full transition-colors duration-300" aria-hidden="true" />
+                        )}
+                      </div>
+                      <div className="min-w-0">
+                        <div className="text-[11px] font-bold uppercase tracking-wider text-airway-sunInk">
+                          {item.label}
+                        </div>
+                        <div className="font-display text-lg font-extrabold text-[#181716] leading-snug">
+                          {item.t}
+                        </div>
+                        <p className="text-sm sm:text-[15px] text-slate-700 mt-0.5 leading-relaxed">
+                          {item.s}
+                        </p>
+                      </div>
+                    </motion.li>
+                  ))}
+                </ol>
               </div>
-            </div>
+            </motion.div>
           </div>
 
           {/* KLARER EINSTIEG & ÜBERSCHRIFT VOR DEN 4 PROBLEMSTELLUNGEN */}

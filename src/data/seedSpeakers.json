@@ -21,10 +21,10 @@
     "id": "diemer",
     "name": "Dr. Josef Diemer",
     "role": "Zahnarzt · Meckenbeuren",
-    "specialty": "Diagnostik & Aligner · Kurs 2 & KFO Curriculum",
-    "cityCountry": "Kurs 2 & KFO Curriculum",
+    "specialty": "Diagnostik & Aligner · Kurs 2 & KFO Aligner Curriculum",
+    "cityCountry": "Kurs 2 & KFO Aligner Curriculum",
     "photo": "https://pub-b33108412309406a9a941ddc51e9a5b9.r2.dev/open-airway-academy/oa-referent-diemer.webp",
-    "bio": "Leitender Referent des 4-moduligen KFO Aligner Curriculums („Wer den Atemweg mitdenkt, plant Zahnbewegung anders“) in Frankfurt am Main sowie Co-Referent von Kurs 2 in München."
+    "bio": "Leitender Referent der mehrteiligen Kursreihe KFO Aligner Curriculum („Wer den Atemweg mitdenkt, plant Zahnbewegung anders“) in Frankfurt am Main sowie Co-Referent von Kurs 2 in München."
   },
   {
     "id": "falk",
@@ -46,16 +46,6 @@
     "bio": "Bringt in Kurs 5 über 40 Jahre Praxiserfahrung ein und zeigt, wie sich myofunktionelle Therapie und atemwegsorientiertes Denken nachhaltig in die eigene Zahnarztpraxis übertragen lassen."
   },
   {
-    "id": "leonhardt",
-    "name": "Dr. Christian Leonhardt",
-    "role": "Zahnarzt & Geschäftsführer · Augsburg",
-    "specialty": "Geschäftsführung & Airway-Zahnmedizin",
-    "cityCountry": "Gründer · Augsburg",
-    "photo": "https://pub-b33108412309406a9a941ddc51e9a5b9.r2.dev/open-airway-academy/oa-referent-leonhardt.webp",
-    "bio": "Zahnarzt in Augsburg, Mitgründer und Geschäftsführer der Open Airway GmbH (HRB 194131).",
-    "isFounder": true
-  },
-  {
     "id": "mckeown",
     "name": "Patrick G. McKeown",
     "role": "Breathing Expert · Galway, Irland",
@@ -67,11 +57,11 @@
   {
     "id": "mueller",
     "name": "Dr. Matthias Müller",
-    "role": "Zahnarzt & Geschäftsführer · Hamburg",
+    "role": "Zahnarzt & Praxisinhaber · Hamburg",
     "specialty": "Diagnostik & Umsetzung · Kurse 2 & 5",
     "cityCountry": "Geschäftsführung · Hamburg",
     "photo": "https://pub-b33108412309406a9a941ddc51e9a5b9.r2.dev/open-airway-academy/oa-referent-mueller.webp",
-    "bio": "Geschäftsführer der Open Airway GmbH, Leiter der Praxis am Johannisbollwerk 19 in Hamburg sowie Referent in Kurs 2 und Kurs 5.",
+    "bio": "Mitgründer und Geschäftsführer der Open Airway GmbH, Inhaber der Praxis für Zahnheilkunde Dr. Müller | Dr. Bethge am Johannisbollwerk 19 in Hamburg sowie Referent in Kurs 2 und Kurs 5.",
     "isFounder": true
   }
 ]

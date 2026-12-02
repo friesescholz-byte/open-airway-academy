@@ -17,6 +17,12 @@ export default {
           alabaster: '#FBF9F5',
           stone: '#F5F3EF',
           ink: '#181716',
+          // Akzent Gelb (Kursflyer / alte Homepage)
+          sun: '#FCDC34',
+          sunDeep: '#E9C200',
+          sunSoft: '#FFF8DB',
+          sunSurface: '#FDF1BF',
+          sunInk: '#5C4A00',
         },
         surface: {
           50: '#FBF9F5',
@@ -26,8 +32,8 @@ export default {
         },
       },
       fontFamily: {
-        sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
-        display: ['"Cabinet Grotesk"', 'system-ui', 'sans-serif'],
+        sans: ['Ubuntu', 'system-ui', 'sans-serif'],
+        display: ['Ubuntu', 'system-ui', 'sans-serif'],
       },
       boxShadow: {
         subtle: '0 1px 3px 0 rgba(24, 23, 22, 0.04), 0 1px 2px 0 rgba(24, 23, 22, 0.02)',

@@ -13,7 +13,20 @@ export const ASSETS = {
   logoDachau: `${R2_BASE}/oa-logo-dachau.webp`,
 
   // Hero & Editorial Photography
-  heroBerg: `${R2_BASE}/oa-hero-berg.webp`,
+  heroSchlafAtmung: `${R2_BASE}/media/hero/hero-schlaf-atmung.webp`,
+  heroSchlafAtmungMobile: `${R2_BASE}/media/hero/hero-schlaf-atmung-mobile.webp`,
+  heroPatientSleep: `${R2_BASE}/media/hero/hero-schlaf-atemweg-alternative.webp`,
+  heroPatientSleepMobile: `${R2_BASE}/media/hero/hero-schlaf-atemweg-alternative-mobile.webp`,
+  curriculumNasal: `${R2_BASE}/media/diagnostik/curriculum-nasal.webp`,
+  referentenQuartett: `${R2_BASE}/media/team-referenten/referenten-quartett-beachflag.webp`,
+  standortHamburgHero: `${R2_BASE}/media/kurse-hamburg/hamburg-elbphilharmonie-sunset.webp`,
+  standortDachauRegionHero: `${R2_BASE}/media/kurse-muenchen/muenchen-luftbild-panorama.webp`,
+  // Einblicke aus unseren Kursen (echte Kursfotos)
+  insightGroup: `${R2_BASE}/media/kurse-muenchen/muenchen-zertifikate-gruppenfoto.webp`,
+  insightOnceYouSeeIt: `${R2_BASE}/media/kurse-muenchen/muenchen-once-you-see-it-aufsteller.webp`,
+  insightSmallGroup: `${R2_BASE}/media/kurse-hamburg/hamburg-kleingruppen-workshop.webp`,
+  insightCaseDiscussion: `${R2_BASE}/media/kurse-workshop/workshop-duo-fallbesprechung.webp`,
+  insightTableTalk: `${R2_BASE}/media/kurse-workshop/workshop-tischgespraech-kleingruppe.webp`,
   heroMasterclass: `${R2_BASE}/oa-hero-masterclass.webp`,
   eventHandson: `${R2_BASE}/oa-event-handson.webp`,
   eventHamburg: `${R2_BASE}/oa-location-ginn-hamburg.webp`,
@@ -29,7 +42,6 @@ export const ASSETS = {
   // Founders & Speakers (Official Portraits)
   founderMatthias: `${R2_BASE}/oa-founder-matthias.webp`,
   founderKathrin: `${R2_BASE}/oa-founder-kathrin.webp`,
-  referentLeonhardt: `${R2_BASE}/oa-referent-leonhardt.webp`,
   referentMueller: `${R2_BASE}/oa-referent-mueller.webp`,
   referentDecker: `${R2_BASE}/oa-referent-decker.webp`,
   referentDiemer: `${R2_BASE}/oa-referent-diemer.webp`,
@@ -77,6 +89,6 @@ export const COMPANY_INFO = {
   registerCourt: 'Amtsgericht Hamburg',
   hrb: 'HRB 194131',
   vatId: 'DE456348982',
-  managingDirectors: 'Dr. Christian Leonhardt, Dr. Matthias Müller, Kathrin Falk',
+  managingDirectors: 'Dr. Matthias Müller, Kathrin Falk',
   responsibleContent: 'Kathrin Falk, Johannisbollwerk 19, 20459 Hamburg',
 };

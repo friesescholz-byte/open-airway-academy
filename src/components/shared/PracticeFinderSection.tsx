@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   Building2,
+  ArrowRight,
   ChevronLeft,
   ChevronRight,
   ExternalLink,
@@ -29,7 +31,10 @@ interface PracticeFinderSectionProps {
   bottomSlot?: React.ReactNode;
 }
 
-type CategoryFilter = 'all' | 'standort' | 'kooperation';
+// „Open Airway Partner“ (eigene lokale Homepage) vs. „Open Airway Standort“ (Praxen, die Kurse
+// absolviert haben und das Airway-Konzept anbieten).
+type CategoryFilter = 'all' | 'partner' | 'standort';
+const isPartnerEntry = (badgeType?: string) => badgeType === 'partner';
 
 export const PracticeFinderSection: React.FC<PracticeFinderSectionProps> = ({
   id = 'network',
@@ -55,12 +60,12 @@ export const PracticeFinderSection: React.FC<PracticeFinderSectionProps> = ({
     return cities.sort((a, b) => a.localeCompare(b, 'de'));
   }, [partners]);
 
-  const standortCount = useMemo(
-    () => partners.filter((p) => p.badgeType === 'standort').length,
+  const partnerCount = useMemo(
+    () => partners.filter((p) => isPartnerEntry(p.badgeType)).length,
     [partners]
   );
-  const koopCount = useMemo(
-    () => partners.filter((p) => p.badgeType !== 'standort').length,
+  const standortCount = useMemo(
+    () => partners.filter((p) => !isPartnerEntry(p.badgeType)).length,
     [partners]
   );
 
@@ -70,9 +75,9 @@ export const PracticeFinderSection: React.FC<PracticeFinderSectionProps> = ({
       const matchesCat =
         categoryFilter === 'all'
           ? true
-          : categoryFilter === 'standort'
-          ? p.badgeType === 'standort'
-          : p.badgeType !== 'standort';
+          : categoryFilter === 'partner'
+          ? isPartnerEntry(p.badgeType)
+          : !isPartnerEntry(p.badgeType);
       const matchesCity = selectedCity === 'all' || p.city?.trim() === selectedCity;
       const matchesQuery =
         !q ||
@@ -180,6 +185,17 @@ export const PracticeFinderSection: React.FC<PracticeFinderSectionProps> = ({
               </button>
               <button
                 type="button"
+                onClick={() => setCategoryFilter('partner')}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors border ${
+                  categoryFilter === 'partner'
+                    ? 'bg-[#13294B] text-white border-[#13294B]'
+                    : 'bg-[#F7FAFC] text-slate-700 border-slate-200 hover:border-[#2B4C6F]'
+                }`}
+              >
+                Open Airway Partner ({partnerCount})
+              </button>
+              <button
+                type="button"
                 onClick={() => setCategoryFilter('standort')}
                 className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors border ${
                   categoryFilter === 'standort'
@@ -188,17 +204,6 @@ export const PracticeFinderSection: React.FC<PracticeFinderSectionProps> = ({
                 }`}
               >
                 Open Airway Standorte ({standortCount})
-              </button>
-              <button
-                type="button"
-                onClick={() => setCategoryFilter('kooperation')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors border ${
-                  categoryFilter === 'kooperation'
-                    ? 'bg-[#13294B] text-white border-[#13294B]'
-                    : 'bg-[#F7FAFC] text-slate-700 border-slate-200 hover:border-[#2B4C6F]'
-                }`}
-              >
-                Kooperierende Praxen ({koopCount})
               </button>
             </div>
 
@@ -234,7 +239,8 @@ export const PracticeFinderSection: React.FC<PracticeFinderSectionProps> = ({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
             {paginatedPartners.map((p) => {
               const hasExternalUrl = Boolean(p.path && p.path.startsWith('http'));
-              const isStandort = p.badgeType === 'standort';
+              const hasInternalPage = Boolean(p.path && p.path.startsWith('/') && !p.path.includes('#'));
+              const isPartner = isPartnerEntry(p.badgeType);
               return (
                 <div
                   key={p.id}
@@ -258,18 +264,12 @@ export const PracticeFinderSection: React.FC<PracticeFinderSectionProps> = ({
                       )}
                       <span
                         className={`text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-md ${
-                          isStandort
-                            ? 'bg-[#EBF5FC] text-[#2B4C6F] border border-[#64B2E4]/40'
-                            : p.badgeType === 'partner'
-                            ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-                            : 'bg-slate-100 text-[#13294B] border border-slate-200'
+                          isPartner
+                            ? 'bg-[#13294B] text-white border border-[#13294B]'
+                            : 'bg-[#EBF5FC] text-[#2B4C6F] border border-[#64B2E4]/40'
                         }`}
                       >
-                        {isStandort
-                          ? 'Open Airway Standort'
-                          : p.badgeType === 'partner'
-                          ? 'Open Airway Partner'
-                          : 'Kooperierender Arzt'}
+                        {isPartner ? 'Open Airway Partner' : 'Open Airway Standort'}
                       </span>
                     </div>
 
@@ -291,6 +291,18 @@ export const PracticeFinderSection: React.FC<PracticeFinderSectionProps> = ({
                       </p>
                     )}
                   </div>
+
+                  {hasInternalPage && p.path && (
+                    <div className="pt-2 border-t border-slate-100 flex items-center justify-between">
+                      <Link
+                        to={p.path}
+                        className="inline-flex items-center gap-1.5 text-xs font-bold text-[#2B4C6F] hover:text-[#13294B] transition-colors"
+                      >
+                        <span>Zur Seite von Open Airway {p.city}</span>
+                        <ArrowRight className="w-3.5 h-3.5 text-[#3E92CA]" strokeWidth={1.5} />
+                      </Link>
+                    </div>
+                  )}
 
                   {hasExternalUrl && p.path && (
                     <div className="pt-2 border-t border-slate-100 flex items-center justify-between">

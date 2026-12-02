@@ -5,10 +5,10 @@
     "practiceName": "Praxis für Zahnheilkunde Dr. Müller | Dr. Bethge",
     "leadDoctor": "Dr. Matthias Müller · Tel. +49 (0)40 – 433839 · hamburg@open-airway.de",
     "address": "Johannisbollwerk 19, 20459 Hamburg",
-    "badgeType": "standort",
+    "badgeType": "partner",
     "logo": "https://pub-b33108412309406a9a941ddc51e9a5b9.r2.dev/open-airway-academy/oa-logo-hamburg.webp",
-    "path": "/standorte/#hamburg-standort",
-    "focus": "Open Airway Standort Hamburg: Diagnostik und abgestimmte Behandlung für Kinder, Jugendliche und Erwachsene in Zusammenarbeit mit Zahnheilkunde & KFO, HNO, Neurofeedback Training, Kinder- & Jugendmedizin sowie Osteopathie."
+    "path": "/standorte/hamburg",
+    "focus": "Open Airway Partner Hamburg: Diagnostik und abgestimmte Behandlung für Kinder, Jugendliche und Erwachsene in Zusammenarbeit mit Zahnheilkunde & KFO, HNO, Neurofeedback Training, Kinder- & Jugendmedizin sowie Osteopathie."
   },
   {
     "id": "dachau-standort",
@@ -16,10 +16,10 @@
     "practiceName": "Kompetenzteam für Zahnheilkunde · Karin Bader M.Sc.",
     "leadDoctor": "Karin Bader, M.Sc. · Tel. +49 (0)8131 3669910 · dachau@open-airway.de",
     "address": "Schleißheimer Str. 12, 85221 Dachau",
-    "badgeType": "standort",
+    "badgeType": "partner",
     "logo": "https://pub-b33108412309406a9a941ddc51e9a5b9.r2.dev/open-airway-academy/oa-logo-dachau.webp",
-    "path": "/standorte/#dachau-standort",
-    "focus": "Open Airway Standort Dachau: Begleitung von Säuglingen (0–3), Kindern, Jugendlichen und Erwachsenen — interdisziplinär vernetzt mit Zahnheilkunde & KFO, HNO, Hebammen, Orthopädie und Osteopathie."
+    "path": "/standorte/dachau",
+    "focus": "Open Airway Partner Dachau: Begleitung von Säuglingen (0–3), Kindern, Jugendlichen und Erwachsenen — interdisziplinär vernetzt mit Zahnheilkunde & KFO, HNO, Hebammen, Orthopädie und Osteopathie."
   },
   {
     "id": "cloppenburg-ambrus",

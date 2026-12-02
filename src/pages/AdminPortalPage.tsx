@@ -259,10 +259,10 @@ export const AdminPortalPage: React.FC = () => {
     const id = 'kurs-' + (courses.length + 1) + '-' + Date.now().toString().slice(-3);
     const created: CourseModule = {
       id,
-      code: `MODUL ${courses.length + 1}`,
+      code: `KURS ${courses.length + 1}`,
       moduleNumber: `Kurs ${courses.length + 1}`,
-      title: 'Neues Airway-Fortbildungsmodul',
-      subtitle: 'Praxisorientiertes Curriculum für Zahnärzte und Kieferorthopäden',
+      title: 'Neuer Airway-Fortbildungskurs',
+      subtitle: 'Praxisorientierter Kurs für Zahnärzte und Kieferorthopäden',
       dates: 'Termin folgt 2027',
       schedule: 'Freitag 12:00 – 17:30 Uhr · Samstag 09:00 – 17:00 Uhr',
       location: 'München',
@@ -286,7 +286,7 @@ export const AdminPortalPage: React.FC = () => {
     const next = [...courses, created];
     setCourses(next);
     setSelectedCourseId(created.id);
-    persistCourses(next, 'Neues Kurs-Modul angelegt!');
+    persistCourses(next, 'Neuen Kurs angelegt!');
   };
 
   const handleAddMaterial = () => {
@@ -390,7 +390,7 @@ export const AdminPortalPage: React.FC = () => {
           </div>
 
           <p className="text-sm text-slate-600 leading-relaxed">
-            Zentrale Pflege aller Kurs-Module im einheitlichen Design, Verwaltung eingehender Anmeldungen sowie Freischaltung der Mitgliederbereich-Zugänge.
+            Zentrale Pflege aller Kurse im einheitlichen Design, Verwaltung eingehender Anmeldungen sowie Freischaltung der Mitgliederbereich-Zugänge.
           </p>
 
           <form onSubmit={handleLogin} className="space-y-4">
@@ -510,7 +510,7 @@ export const AdminPortalPage: React.FC = () => {
                 className="btn-primary-tactile w-full text-xs py-3"
               >
                 <Plus className="w-4 h-4 text-[#64B2E4]" />
-                <span>Neues Kurs-Modul anlegen</span>
+                <span>Neuen Kurs anlegen</span>
               </button>
 
               <div className="space-y-2">
@@ -557,7 +557,7 @@ export const AdminPortalPage: React.FC = () => {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
                   <div>
-                    <label className="block text-xs font-bold text-slate-600 mb-1">Modul-Bezeichnung</label>
+                    <label className="block text-xs font-bold text-slate-600 mb-1">Kurs-Bezeichnung</label>
                     <input
                       type="text"
                       value={activeCourse.moduleNumber}
@@ -1113,7 +1113,7 @@ export const AdminPortalPage: React.FC = () => {
                     {b.email} · {b.phone} {b.efnNumber ? `· EFN: ${b.efnNumber}` : ''}
                   </div>
                   <div className="text-xs text-[#2B4C6F] font-semibold pt-1">
-                    Module: {b.selectedCourseIds.join(', ') || 'Allgemeines Info-Paket'}
+                    Kurse: {b.selectedCourseIds.join(', ') || 'Allgemeines Infopaket'}
                   </div>
                 </div>
                 {b.totalNet > 0 && (

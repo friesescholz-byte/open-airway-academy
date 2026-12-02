@@ -119,6 +119,7 @@ export default {
           createdAt: new Date().toISOString(),
           mode: isBooking ? 'booking' : 'expose',
           selectedCourseIds: selectedIds,
+          courseQuantities: body.courseQuantities && typeof body.courseQuantities === 'object' ? body.courseQuantities : {},
           totalNet: Number(body.totalNet || 0),
           titlePrefix: String(body.titlePrefix || ''),
           name: String(body.name || ''),
@@ -165,12 +166,12 @@ export default {
 
         await sendNotificationEmail(
           env,
-          `[open-airway-academy] ${isBooking ? 'Verbindliche Kursanmeldung' : 'Exposé-Anfrage'} von ${record.name}`,
+          `[open-airway-academy] ${isBooking ? 'Verbindliche Kursanmeldung' : 'Infopaket-Anfrage'} von ${record.name}`,
           `<p><strong>Name:</strong> ${record.titlePrefix} ${record.name}</p>
            <p><strong>Praxis:</strong> ${record.practiceName}</p>
            <p><strong>E-Mail:</strong> ${record.email}</p>
            <p><strong>Telefon:</strong> ${record.phone}</p>
-           <p><strong>Module:</strong> ${selectedTitles || 'Allgemeines Exposé'}</p>
+           <p><strong>Kurse:</strong> ${selectedTitles || 'Allgemeines Infopaket'}</p>
            <p><strong>Auto-Campus-Freischaltung:</strong> ${isBooking ? 'Ja' : 'Nein'}</p>`
         );
 
@@ -182,7 +183,7 @@ export default {
           issuedAccessCode,
           message: isBooking
             ? 'Ihre verbindliche Kursanmeldung ist eingegangen. Ihr Mitglieder-Campus wurde automatisch freigeschaltet.'
-            : 'Vielen Dank. Wir senden Ihnen das detaillierte Curriculum-Exposé umgehend zu.',
+            : 'Vielen Dank. Wir senden Ihnen das Infopaket mit allen Kursinfos umgehend zu.',
         });
       }
 
