@@ -111,7 +111,10 @@ export const HomePage: React.FC = () => {
       {/* =================================================================== */}
       {/* 1. HERO SECTION · FESTSTEHENDES MOTIV + BÖGEN + AIRFLOW-ÜBERGANG    */}
       {/* =================================================================== */}
-      <section className="relative pt-10 sm:pt-14 lg:pt-16 pb-32 sm:pb-36 overflow-hidden bg-[#0E1E38] text-white">
+      <section
+        className="relative pt-10 sm:pt-14 lg:pt-16 pb-32 sm:pb-36 overflow-hidden bg-[#0E1E38] text-white"
+        style={{ clipPath: 'inset(0)' }}
+      >
         {/* Motiv Schlaf & Atmung: feststehend auf Desktop (lg:bg-fixed), rechts sichtbar */}
         <div className="absolute inset-0 pointer-events-none select-none z-0 overflow-hidden" aria-hidden="true">
           <div
@@ -146,95 +149,116 @@ export const HomePage: React.FC = () => {
           />
         </div>
 
-        {/* Dezente organische Bögen & Airflow-Führungslinien auf der rechten Bühne */}
+        {/* Dezenter, feststehender Atem-Airflow direkt am Nasenloch (2× Einatmen, 2× Ausatmen) */}
         <div
-          className="hidden lg:block absolute right-0 top-0 bottom-0 w-[64%] xl:w-[60%] 2xl:w-[56%] pointer-events-none z-[5] overflow-hidden opacity-45"
-          style={{
-            maskImage:
-              'linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 58%, rgba(0,0,0,0.3) 78%, rgba(0,0,0,0) 94%)',
-            WebkitMaskImage:
-              'linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 58%, rgba(0,0,0,0.3) 78%, rgba(0,0,0,0) 94%)',
-          }}
+          className="hidden lg:block lg:fixed lg:inset-0 pointer-events-none select-none z-[5]"
           aria-hidden="true"
         >
           <svg
-            viewBox="0 0 1000 1000"
-            preserveAspectRatio="none"
+            viewBox="0 0 1920 1080"
+            preserveAspectRatio="xMidYMid slice"
             className="w-full h-full"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
           >
             <defs>
-              <linearGradient id="oaHeroSoftArc" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#8BC9F0" stopOpacity="0.10" />
-                <stop offset="65%" stopColor="#FCDC34" stopOpacity="0.04" />
-                <stop offset="100%" stopColor="#3E92CA" stopOpacity="0.06" />
+              <linearGradient id="oaNostrilBaseA" x1="1434" y1="504" x2="1890" y2="338" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#BAE6FD" stopOpacity="0" />
+                <stop offset="12%" stopColor="#8AC8EE" stopOpacity="0.22" />
+                <stop offset="65%" stopColor="#8AC8EE" stopOpacity="0.14" />
+                <stop offset="100%" stopColor="#8AC8EE" stopOpacity="0" />
               </linearGradient>
-              <linearGradient id="oaHeroBlueGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#1E3F66" stopOpacity="0.18" />
-                <stop offset="55%" stopColor="#13294B" stopOpacity="0.28" />
-                <stop offset="100%" stopColor="#091529" stopOpacity="0.38" />
-              </linearGradient>
-              <linearGradient id="oaHeroSkyRibbon" x1="0%" y1="100%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor="#64B2E4" stopOpacity="0.20" />
-                <stop offset="48%" stopColor="#3E92CA" stopOpacity="0.26" />
-                <stop offset="82%" stopColor="#FCDC34" stopOpacity="0.14" />
-                <stop offset="100%" stopColor="#BAE6FD" stopOpacity="0.18" />
-              </linearGradient>
-              <linearGradient id="oaHeroYellowTrace" x1="15%" y1="100%" x2="90%" y2="0%">
+              <linearGradient id="oaNostrilBaseB" x1="1434" y1="505" x2="1885" y2="575" gradientUnits="userSpaceOnUse">
                 <stop offset="0%" stopColor="#FCDC34" stopOpacity="0" />
-                <stop offset="45%" stopColor="#FCDC34" stopOpacity="0.20" />
-                <stop offset="78%" stopColor="#8AC8EE" stopOpacity="0.16" />
-                <stop offset="100%" stopColor="#FCDC34" stopOpacity="0" />
+                <stop offset="14%" stopColor="#FCDC34" stopOpacity="0.18" />
+                <stop offset="65%" stopColor="#8AC8EE" stopOpacity="0.12" />
+                <stop offset="100%" stopColor="#8AC8EE" stopOpacity="0" />
+              </linearGradient>
+              <linearGradient id="oaPulseIn" x1="1434" y1="504" x2="1890" y2="380" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#E0F2FE" stopOpacity="0" />
+                <stop offset="10%" stopColor="#FCDC34" stopOpacity="0.88" />
+                <stop offset="45%" stopColor="#BAE6FD" stopOpacity="0.82" />
+                <stop offset="85%" stopColor="#64B2E4" stopOpacity="0.35" />
+                <stop offset="100%" stopColor="#64B2E4" stopOpacity="0" />
+              </linearGradient>
+              <linearGradient id="oaPulseOut" x1="1434" y1="505" x2="1885" y2="575" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#FCDC34" stopOpacity="0" />
+                <stop offset="10%" stopColor="#FCDC34" stopOpacity="0.85" />
+                <stop offset="48%" stopColor="#93C5FD" stopOpacity="0.72" />
+                <stop offset="85%" stopColor="#64B2E4" stopOpacity="0.30" />
+                <stop offset="100%" stopColor="#64B2E4" stopOpacity="0" />
               </linearGradient>
             </defs>
 
-            {/* Layer A: Weicher Eisblau-Bogen */}
+            {/* 4 feine Basis-Strömungslinien direkt ab Nasenloch (x≈1434, y≈504) */}
             <path
-              d="M 245,0 C 180,170 112,355 126,555 C 140,750 238,895 352,1000 L 1000,1000 L 1000,0 Z"
-              fill="#64B2E4"
-              fillOpacity="0.07"
-            />
-
-            {/* Layer B: Großer zarter Bogen mit hauchfeinem Gelb-Schimmer */}
-            <path
-              d="M 330,0 C 264,180 190,370 210,572 C 228,762 320,900 434,1000 L 1000,1000 L 1000,0 Z"
-              fill="url(#oaHeroSoftArc)"
-            />
-
-            {/* Layer C: Tiefblau-Bogen rechts außen */}
-            <path
-              d="M 555,0 C 482,190 408,385 428,590 C 445,775 532,905 640,1000 L 1000,1000 L 1000,0 Z"
-              fill="url(#oaHeroBlueGrad)"
-            />
-
-            {/* Layer D: Fließende Blau-Gelb-Wellenkante dazwischen */}
-            <path
-              d="M 490,1000 C 386,860 346,675 380,465 C 410,280 494,130 580,0 L 614,0 C 518,140 450,295 430,480 C 406,690 460,865 570,1000 Z"
-              fill="url(#oaHeroSkyRibbon)"
-            />
-            <path
-              d="M 470,1000 C 370,860 330,675 364,465 C 394,280 476,130 560,0 L 582,0 C 492,135 416,290 390,475 C 360,685 412,865 516,1000 Z"
-              fill="#FFFFFF"
-              fillOpacity="0.16"
-            />
-
-            {/* Layer E: Feine Airflow-Führungslinien & Eckringe mit dezentem Gelb */}
-            <path
-              d="M 430,1000 C 330,855 292,670 326,460 C 356,275 438,125 524,0"
-              stroke="url(#oaHeroYellowTrace)"
-              strokeWidth="1.75"
+              d="M 1434,503 C 1476,492 1525,468 1598,430 C 1686,384 1790,348 1890,334"
+              stroke="url(#oaNostrilBaseA)"
+              strokeWidth="1"
               strokeLinecap="round"
             />
             <path
-              d="M 210,0 C 142,205 114,430 152,645 C 185,830 254,940 306,1000"
-              stroke="#9CC2E0"
-              strokeOpacity="0.22"
-              strokeWidth="1.6"
-              strokeDasharray="9 7"
+              d="M 1435,504 C 1480,499 1534,486 1612,465 C 1712,440 1810,426 1908,426"
+              stroke="url(#oaNostrilBaseA)"
+              strokeWidth="1"
+              strokeLinecap="round"
             />
-            <circle cx="892" cy="142" r="98" stroke="rgba(255,255,255,0.14)" strokeWidth="1.5" />
-            <circle cx="892" cy="142" r="56" stroke="rgba(252,220,52,0.28)" strokeWidth="1.6" />
+            <path
+              d="M 1434,506 C 1480,510 1535,518 1614,528 C 1708,540 1800,542 1890,532"
+              stroke="url(#oaNostrilBaseB)"
+              strokeWidth="1"
+              strokeLinecap="round"
+            />
+            <path
+              d="M 1432,507 C 1474,518 1528,542 1602,572 C 1692,606 1780,618 1870,610"
+              stroke="url(#oaNostrilBaseB)"
+              strokeWidth="1"
+              strokeLinecap="round"
+            />
+
+            {/* EINATMEN (Flows 1 & 2): laufen kurz nacheinander von rechts IN das Nasenloch */}
+            <motion.path
+              d="M 1434,503 C 1476,492 1525,468 1598,430 C 1686,384 1790,348 1890,334"
+              pathLength={100}
+              stroke="url(#oaPulseIn)"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeDasharray="22 130"
+              animate={{ strokeDashoffset: [-102, 22, 22] }}
+              transition={{ duration: 8, times: [0, 0.42, 1], repeat: Infinity, ease: 'easeInOut' }}
+            />
+            <motion.path
+              d="M 1435,504 C 1480,499 1534,486 1612,465 C 1712,440 1810,426 1908,426"
+              pathLength={100}
+              stroke="url(#oaPulseIn)"
+              strokeWidth="2.0"
+              strokeLinecap="round"
+              strokeDasharray="20 130"
+              animate={{ strokeDashoffset: [-102, -102, 22, 22] }}
+              transition={{ duration: 8, times: [0, 0.06, 0.48, 1], repeat: Infinity, ease: 'easeInOut' }}
+            />
+
+            {/* AUSATMEN (Flows 3 & 4): laufen kurz danach sanft AUS dem Nasenloch hinaus */}
+            <motion.path
+              d="M 1434,506 C 1480,510 1535,518 1614,528 C 1708,540 1800,542 1890,532"
+              pathLength={100}
+              stroke="url(#oaPulseOut)"
+              strokeWidth="2.1"
+              strokeLinecap="round"
+              strokeDasharray="22 130"
+              animate={{ strokeDashoffset: [22, 22, -102, -102] }}
+              transition={{ duration: 8, times: [0, 0.48, 0.92, 1], repeat: Infinity, ease: 'easeInOut' }}
+            />
+            <motion.path
+              d="M 1432,507 C 1474,518 1528,542 1602,572 C 1692,606 1780,618 1870,610"
+              pathLength={100}
+              stroke="url(#oaPulseOut)"
+              strokeWidth="1.9"
+              strokeLinecap="round"
+              strokeDasharray="20 130"
+              animate={{ strokeDashoffset: [22, 22, -102, -102] }}
+              transition={{ duration: 8, times: [0, 0.54, 0.98, 1], repeat: Infinity, ease: 'easeInOut' }}
+            />
           </svg>
         </div>
 
