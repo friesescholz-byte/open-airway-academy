@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { motion, useScroll, useTransform } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import { useAcademy } from '../context/AcademyContext';
 
@@ -18,6 +18,9 @@ const stagger = {
 
 const FOUNDERS_PHOTO =
   'https://pub-b33108412309406a9a941ddc51e9a5b9.r2.dev/open-airway-academy/media/team-referenten/gruender-dr-mueller-kathrin-falk.webp';
+
+const ACADEMY_HERO_PHOTO =
+  'https://pub-b33108412309406a9a941ddc51e9a5b9.r2.dev/open-airway-academy/media/kurse-workshop/workshop-abschluss-gruppenfoto.webp';
 
 /**
  * „Unser Ansatz“ (ersetzt „Leitbild“).
@@ -51,6 +54,13 @@ export const AboutPage: React.FC = () => {
   const navigate = useNavigate();
   const faculty = speakers.filter((sp) => !isLeonhardt(sp));
 
+  const approachListRef = useRef<HTMLOListElement | null>(null);
+  const { scrollYProgress: approachProgress } = useScroll({
+    target: approachListRef,
+    offset: ['start 75%', 'end 55%'],
+  });
+  const railScaleY = useTransform(approachProgress, [0, 1], [0.06, 1]);
+
   return (
     <div className="bg-[#FBF9F5]">
       {/* ------------------------------------------------------------------ */}
@@ -63,25 +73,37 @@ export const AboutPage: React.FC = () => {
           variants={stagger}
           className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
         >
-          <div className="max-w-3xl">
-            <motion.div variants={fadeUp}>
-              <span className="text-xs font-medium uppercase tracking-[0.18em] text-[#9CC2E0]">Akademie</span>
-              <span className="oa-accent-rule mt-3" aria-hidden="true" />
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+            <div className="lg:col-span-7">
+              <motion.div variants={fadeUp}>
+                <span className="text-xs font-medium uppercase tracking-[0.18em] text-[#9CC2E0]">Akademie</span>
+                <span className="oa-accent-rule mt-3" aria-hidden="true" />
+              </motion.div>
+              <motion.h1
+                variants={fadeUp}
+                className="mt-8 font-display text-[40px] sm:text-6xl lg:text-[64px] font-bold text-white tracking-tight leading-[1.06]"
+              >
+                Fortbildung, die in der Praxis ankommt.
+              </motion.h1>
+              <motion.p
+                variants={fadeUp}
+                className="mt-6 text-base sm:text-lg text-[#C3D1E1] leading-relaxed max-w-2xl"
+              >
+                Die Open Airway Academy bringt Zahnärzte, Kieferorthopäden und ihre Teams mit Spezialisten aus
+                HNO-Heilkunde, Schlafmedizin und Atemphysiologie zusammen – in einzeln buchbaren Kursen, die man am
+                nächsten Praxistag anwenden kann.
+              </motion.p>
+            </div>
+
+            <motion.div variants={fadeUp} className="lg:col-span-5">
+              <div className="rounded-2xl overflow-hidden border border-white/15 bg-[#09182E] aspect-[4/3] shadow-2xl">
+                <img
+                  src={ACADEMY_HERO_PHOTO}
+                  alt="Teilnehmende der Open Airway Academy nach dem gemeinsamen Praxiskurs"
+                  className="w-full h-full object-cover object-center"
+                />
+              </div>
             </motion.div>
-            <motion.h1
-              variants={fadeUp}
-              className="mt-8 font-display text-[40px] sm:text-6xl lg:text-[68px] font-bold text-white tracking-tight leading-[1.06]"
-            >
-              Fortbildung, die in der Praxis ankommt.
-            </motion.h1>
-            <motion.p
-              variants={fadeUp}
-              className="mt-6 text-base sm:text-lg text-[#C3D1E1] leading-relaxed max-w-2xl"
-            >
-              Die Open Airway Academy bringt Zahnärzte, Kieferorthopäden und ihre Teams mit Spezialisten aus
-              HNO-Heilkunde, Schlafmedizin und Atemphysiologie zusammen – in einzeln buchbaren Kursen, die man am
-              nächsten Praxistag anwenden kann.
-            </motion.p>
           </div>
         </motion.div>
       </section>
@@ -89,7 +111,7 @@ export const AboutPage: React.FC = () => {
       {/* ------------------------------------------------------------------ */}
       {/* Unser Ansatz                                                         */}
       {/* ------------------------------------------------------------------ */}
-      <section id="ansatz" className="relative py-24 sm:py-32 overflow-hidden">
+      <section id="ansatz" className="relative py-24 sm:py-32 overflow-x-clip">
         {/* Dezent farblich angepasstes „Hand in Hand“-Hintergrunddesign im freien Bereich links unten */}
         <div
           className="hidden lg:block absolute inset-0 pointer-events-none select-none z-0 overflow-hidden opacity-60"
@@ -220,13 +242,13 @@ export const AboutPage: React.FC = () => {
         </div>
 
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
             <motion.div
               initial="hidden"
               whileInView="visible"
               viewport={{ once: true, margin: '-80px' }}
               variants={stagger}
-              className="lg:col-span-5"
+              className="lg:col-span-5 lg:sticky lg:top-32"
             >
               <motion.div variants={fadeUp}>
                 <span className="editorial-eyebrow">Unser Ansatz</span>
@@ -245,31 +267,44 @@ export const AboutPage: React.FC = () => {
               </motion.p>
             </motion.div>
 
-            <motion.ol
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, margin: '-80px' }}
-              variants={stagger}
-              className="lg:col-span-7 border-t border-slate-200 bg-[#FBF9F5]/80 lg:bg-transparent backdrop-blur-[1px] lg:backdrop-blur-none"
-            >
-              {APPROACH.map((item, i) => (
-                <motion.li
-                  key={item.title}
-                  variants={fadeUp}
-                  className="grid grid-cols-[3rem_1fr] sm:grid-cols-[4rem_1fr] gap-x-4 py-8 sm:py-10 border-b border-slate-200"
-                >
-                  <span className="font-display text-sm font-medium text-slate-400 pt-1.5 tabular-nums">
-                    {String(i + 1).padStart(2, '0')}
-                  </span>
-                  <div>
-                    <h3 className="font-display text-xl sm:text-2xl font-medium text-[#13253F] leading-snug">
-                      {item.title}
-                    </h3>
-                    <p className="mt-3 text-[15px] sm:text-base text-slate-600 leading-relaxed max-w-xl">{item.text}</p>
-                  </div>
-                </motion.li>
-              ))}
-            </motion.ol>
+            <div className="lg:col-span-7 relative pl-5 sm:pl-7">
+              {/* Scroll-geführte vertikale Fortschrittslinie */}
+              <div
+                aria-hidden="true"
+                className="absolute left-0 top-2 bottom-2 w-[2px] bg-slate-200/80 rounded-full overflow-hidden"
+              >
+                <motion.div
+                  className="w-full h-full origin-top bg-gradient-to-b from-[#2B4C6F] via-[#3E92CA] to-[#FCDC34]"
+                  style={{ scaleY: railScaleY }}
+                />
+              </div>
+
+              <ol
+                ref={approachListRef}
+                className="border-t border-slate-200 bg-[#FBF9F5]/80 lg:bg-transparent backdrop-blur-[1px] lg:backdrop-blur-none"
+              >
+                {APPROACH.map((item, i) => (
+                  <motion.li
+                    key={item.title}
+                    initial={{ opacity: 0, y: 26 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, margin: '-60px' }}
+                    transition={{ duration: 0.55, delay: 0.08 * i, ease }}
+                    className="group grid grid-cols-[3rem_1fr] sm:grid-cols-[4rem_1fr] gap-x-4 py-8 sm:py-10 px-3 sm:px-4 -mx-3 sm:-mx-4 rounded-2xl border-b border-slate-200 hover:bg-white/95 hover:border-slate-300/80 hover:shadow-[0_12px_30px_-18px_rgba(19,37,63,0.18)] transition-all duration-300"
+                  >
+                    <span className="w-9 h-9 rounded-full bg-white border border-slate-200 group-hover:bg-airway-sun group-hover:border-airway-sunDeep group-hover:scale-105 text-slate-500 group-hover:text-[#13253F] font-display text-xs font-extrabold flex items-center justify-center tabular-nums transition-all duration-300 mt-0.5">
+                      {String(i + 1).padStart(2, '0')}
+                    </span>
+                    <div>
+                      <h3 className="font-display text-xl sm:text-2xl font-medium text-[#13253F] leading-snug">
+                        {item.title}
+                      </h3>
+                      <p className="mt-3 text-[15px] sm:text-base text-slate-600 leading-relaxed max-w-xl">{item.text}</p>
+                    </div>
+                  </motion.li>
+                ))}
+              </ol>
+            </div>
           </div>
 
           {/* Ein Hinweis: Infopaket */}
